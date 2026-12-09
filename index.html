@@ -3,807 +3,359 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Bay Line Dual-End Fault Analyzer (COMTRADE & R-X Locus)</title>
+  <title>Analisa Gangguan Bay Line — GI Lokal vs GI Remote</title>
   <style>
     :root {
-      --bg-app: #0b0f17;
-      --bg-panel: #111827;
-      --bg-card: #161f32;
-      --bg-input: #0d1320;
-      --border: #263248;
-      --border-light: #374663;
-      --text-main: #e5e7eb;
-      --text-muted: #9ca3af;
-      --text-dim: #6b7280;
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --card: #0b1120;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --local: #10b981;
+      --remote: #f59e0b;
       --accent: #38bdf8;
-      --accent-hover: #0ea5e9;
-      --local-color: #34d399;
-      --remote-color: #f59e0b;
       --danger: #ef4444;
-      --warning: #f59e0b;
-      --success: #10b981;
-      --ph-r: #ef4444;
-      --ph-s: #eab308;
-      --ph-t: #3b82f6;
-      --ph-n: #a855f7;
-      --ph-syn: #14b8a6;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: 'Segoe UI', Inter, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
-      background: var(--bg-app);
-      color: var(--text-main);
-      height: 100vh;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
+      font-family: 'Segoe UI', Inter, system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 14px;
       font-size: 13px;
     }
 
-    /* Header Bar */
-    header {
-      background: var(--bg-panel);
-      border-bottom: 1px solid var(--border);
-      padding: 8px 14px;
+    /* Top Bar */
+    .topbar {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 16px;
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      flex-shrink: 0;
+      margin-bottom: 12px;
     }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .brand-badge {
-      background: linear-gradient(135deg, #0284c7, #2563eb);
-      color: #fff;
-      font-weight: 700;
-      font-size: 11px;
-      padding: 4px 8px;
-      border-radius: 5px;
-      letter-spacing: 0.5px;
-    }
-    .brand h1 {
-      font-size: 15px;
-      font-weight: 600;
-      color: #f9fafb;
-    }
-    .brand span {
-      font-size: 11px;
-      color: var(--text-muted);
-      display: block;
-    }
+    .topbar h1 { font-size: 16px; font-weight: 700; }
+    .topbar p { font-size: 12px; color: var(--muted); margin-top: 2px; }
 
-    .toolbar {
+    .controls {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       gap: 8px;
-      flex-wrap: wrap;
     }
-
     select, input[type="number"], button {
-      background: var(--bg-input);
-      border: 1px solid var(--border-light);
-      color: var(--text-main);
-      padding: 5px 9px;
-      border-radius: 5px;
-      font-size: 12px;
-      outline: none;
-    }
-    select:focus, input[type="number"]:focus {
-      border-color: var(--accent);
-    }
-    button {
-      cursor: pointer;
-      font-weight: 500;
-      transition: all 0.15s ease;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-    }
-    button:hover {
-      background: #1f2937;
-      border-color: var(--accent);
-    }
-    button.primary {
-      background: #0284c7;
-      border-color: #0369a1;
-      color: #fff;
-    }
-    button.primary:hover {
-      background: #0369a1;
-    }
-    button.active {
-      background: rgba(56, 189, 248, 0.2);
-      border-color: var(--accent);
-      color: var(--accent);
-    }
-
-    /* Main Workspace */
-    .workspace {
-      display: grid;
-      grid-template-columns: 270px 1fr 340px;
-      flex: 1;
-      min-height: 0;
-      overflow: hidden;
-    }
-
-    /* Left Sidebar: Upload & Channel Controls */
-    .sidebar-left {
-      background: var(--bg-panel);
-      border-right: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      overflow-y: auto;
-      padding: 10px;
-      gap: 10px;
-    }
-
-    .card {
-      background: var(--bg-card);
+      background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 7px;
-      padding: 10px;
+      color: var(--text);
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 12px;
     }
-    .card-title {
+    button { cursor: pointer; font-weight: 600; }
+    button:hover { border-color: var(--accent); color: var(--accent); }
+    button.primary { background: #0284c7; border-color: #0284c7; color: #fff; }
+    button.primary:hover { background: #0369a1; color: #fff; }
+
+    /* Upload & Alignment Strip */
+    .upload-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 260px;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 900px) {
+      .upload-grid { grid-template-columns: 1fr; }
+    }
+
+    .box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+    }
+    .box-title {
       font-size: 11px;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.6px;
-      color: var(--text-muted);
-      margin-bottom: 8px;
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
       display: flex;
-      align-items: center;
       justify-content: space-between;
     }
-    .dot-local {
-      display: inline-block;
-      width: 8px; height: 8px;
-      border-radius: 50%;
-      background: var(--local-color);
-      margin-right: 5px;
-    }
-    .dot-remote {
-      display: inline-block;
-      width: 8px; height: 8px;
-      border-radius: 50%;
-      background: var(--remote-color);
-      margin-right: 5px;
-    }
-
     .dropzone {
-      border: 1px dashed var(--border-light);
+      border: 1px dashed #475569;
+      background: var(--card);
       border-radius: 6px;
-      padding: 9px;
+      padding: 10px;
       text-align: center;
       cursor: pointer;
-      transition: 0.15s;
-      background: rgba(13, 19, 32, 0.6);
+      color: var(--muted);
+      font-size: 12px;
     }
     .dropzone:hover, .dropzone.dragover {
       border-color: var(--accent);
-      background: rgba(56, 189, 248, 0.08);
+      color: var(--text);
     }
-    .dropzone p {
-      font-size: 11px;
-      color: var(--text-muted);
-      line-height: 1.4;
-    }
-    .dropzone strong {
-      color: var(--accent);
-    }
-    .file-status {
+    .file-info {
       margin-top: 6px;
       font-size: 11px;
-      color: var(--text-dim);
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-    .file-status span.ok {
-      color: var(--success);
+      color: var(--muted);
     }
 
-    .channel-toggles {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-    .toggle-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 12px;
-      padding: 3px 5px;
-      border-radius: 4px;
-      background: rgba(11, 15, 23, 0.4);
-    }
-    .toggle-row label {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      cursor: pointer;
-    }
-    .swatch {
-      width: 10px;
-      height: 10px;
-      border-radius: 2px;
-      display: inline-block;
-    }
-
-    .align-grid {
+    /* Main Layout: Split Charts (Left) + Comparison Summary (Right) */
+    .main-grid {
       display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 6px;
-      align-items: center;
-    }
-    .align-grid label {
-      font-size: 11px;
-      color: var(--text-muted);
-    }
-    .align-grid input {
-      width: 82px;
-      text-align: right;
-    }
-
-    /* Center Split Charts */
-    .center-pane {
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-      min-height: 0;
-      background: #080b12;
-    }
-
-    .chart-controls-bar {
-      background: var(--bg-panel);
-      border-bottom: 1px solid var(--border);
-      padding: 5px 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      font-size: 11px;
-      color: var(--text-muted);
-      flex-shrink: 0;
-    }
-    .cursor-readout {
-      display: flex;
-      align-items: center;
+      grid-template-columns: 1fr 340px;
       gap: 12px;
-      font-family: 'Consolas', 'Courier New', monospace;
     }
-    .cursor-readout b {
-      color: var(--accent);
+    @media (max-width: 1050px) {
+      .main-grid { grid-template-columns: 1fr; }
     }
 
-    .split-container {
-      flex: 1;
+    .charts-col {
       display: flex;
       flex-direction: column;
-      min-height: 0;
+      gap: 12px;
     }
 
-    .station-pane {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      min-height: 0;
-      position: relative;
-      border-bottom: 2px solid #1e293b;
+    .station-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
     }
-    .station-pane:last-child {
-      border-bottom: none;
-    }
-
-    .station-header {
-      background: rgba(17, 24, 39, 0.9);
-      padding: 4px 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+    .station-head {
+      padding: 8px 14px;
+      background: rgba(11, 17, 32, 0.7);
       border-bottom: 1px solid var(--border);
-      font-size: 11px;
-      flex-shrink: 0;
-    }
-    .station-name {
-      font-weight: 700;
       display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
     }
-    .station-metrics {
+    .station-head strong { font-size: 13px; }
+    .readout-inline {
+      font-family: Consolas, monospace;
+      font-size: 11px;
       display: flex;
       gap: 10px;
-      font-family: 'Consolas', monospace;
-      font-size: 11px;
+      flex-wrap: wrap;
     }
-
-    .canvas-wrapper {
-      flex: 1;
-      position: relative;
-      min-height: 0;
+    .canvas-box {
       width: 100%;
+      height: 330px;
+      position: relative;
+      background: var(--card);
     }
-    canvas.wave-canvas {
-      display: block;
+    canvas {
       width: 100%;
       height: 100%;
+      display: block;
       cursor: crosshair;
     }
 
-    /* Right Sidebar: Phasor, R-X Diagram, Delta-T & SOE */
-    .sidebar-right {
-      background: var(--bg-panel);
-      border-left: 1px solid var(--border);
+    /* Legend */
+    .legend-bar {
       display: flex;
-      flex-direction: column;
-      overflow-y: auto;
-      padding: 10px;
-      gap: 10px;
-    }
-
-    .phasor-box {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-    }
-    .phasor-item {
-      background: var(--bg-input);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 6px;
-      text-align: center;
-    }
-    .phasor-item h4 {
-      font-size: 10px;
-      color: var(--text-muted);
-      margin-bottom: 4px;
-    }
-    .phasor-item canvas {
-      width: 120px;
-      height: 120px;
-      display: block;
-      margin: 0 auto;
-    }
-
-    /* R-X Impedance Diagram Box */
-    .rx-controls {
-      display: flex;
-      gap: 4px;
-      margin-bottom: 6px;
       flex-wrap: wrap;
-    }
-    .rx-controls select, .rx-controls button {
+      gap: 12px;
       font-size: 11px;
-      padding: 3px 6px;
-    }
-    .rx-canvas-wrap {
-      background: var(--bg-input);
+      color: var(--muted);
+      padding: 8px 14px;
+      background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 6px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
+      border-radius: 8px;
     }
-    #rxCanvas {
-      width: 100%;
-      max-width: 295px;
-      height: 230px;
-      display: block;
-    }
-    .rx-readout {
-      width: 100%;
-      margin-top: 6px;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 4px;
-      font-size: 11px;
-      font-family: 'Consolas', monospace;
-    }
-    .rx-stat {
-      background: rgba(17, 24, 39, 0.8);
-      padding: 4px 6px;
-      border-radius: 4px;
-      border: 1px solid var(--border);
-    }
-    .rx-stat span {
-      display: block;
-      font-size: 9px;
-      color: var(--text-muted);
-      font-family: sans-serif;
-    }
+    .leg-item { display: flex; align-items: center; gap: 5px; }
+    .dot { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
 
-    .rx-settings-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 4px;
-      margin-top: 6px;
-    }
-    .rx-settings-grid div label {
-      display: block;
-      font-size: 9px;
-      color: var(--text-muted);
-      margin-bottom: 2px;
-    }
-    .rx-settings-grid div input {
-      width: 100%;
-      padding: 3px 5px;
-      font-size: 11px;
-    }
-
-    .stat-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-    }
-    .stat-box {
-      background: var(--bg-input);
-      border: 1px solid var(--border);
-      border-radius: 5px;
-      padding: 6px 8px;
-    }
-    .stat-box .lbl {
-      font-size: 10px;
-      color: var(--text-muted);
-    }
-    .stat-box .val {
-      font-size: 13px;
-      font-weight: 700;
-      font-family: 'Consolas', monospace;
-      color: #f9fafb;
-      margin-top: 2px;
-    }
-
-    .soe-table {
+    /* Comparison Table & Events */
+    .comp-table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 11px;
+      font-size: 12px;
+      margin-top: 6px;
     }
-    .soe-table th {
-      text-align: left;
-      color: var(--text-muted);
+    .comp-table th, .comp-table td {
+      padding: 6px 8px;
       border-bottom: 1px solid var(--border);
-      padding: 4px;
+      text-align: left;
+    }
+    .comp-table th {
+      color: var(--muted);
+      font-size: 11px;
       font-weight: 600;
     }
-    .soe-table td {
-      padding: 4px;
-      border-bottom: 1px solid rgba(38, 50, 72, 0.5);
-      font-family: 'Consolas', monospace;
-    }
-    .badge-local {
-      background: rgba(52, 211, 153, 0.15);
-      color: var(--local-color);
-      padding: 1px 5px;
-      border-radius: 3px;
-      font-family: sans-serif;
+    .mono { font-family: Consolas, monospace; }
+    .tag-local {
+      background: rgba(16, 185, 129, 0.18);
+      color: var(--local);
+      padding: 2px 6px;
+      border-radius: 4px;
       font-size: 10px;
-      font-weight: 600;
+      font-weight: 700;
     }
-    .badge-remote {
-      background: rgba(245, 158, 11, 0.15);
-      color: var(--remote-color);
-      padding: 1px 5px;
-      border-radius: 3px;
-      font-family: sans-serif;
+    .tag-remote {
+      background: rgba(245, 158, 11, 0.18);
+      color: var(--remote);
+      padding: 2px 6px;
+      border-radius: 4px;
       font-size: 10px;
-      font-weight: 600;
+      font-weight: 700;
     }
-
-    /* Scrollbar */
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: var(--bg-app); }
-    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
-    ::-webkit-scrollbar-thumb:hover { background: #475569; }
   </style>
 </head>
 <body>
 
-  <header>
-    <div class="brand">
-      <div class="brand-badge">IEEE C37.111</div>
-      <div>
-        <h1>Bay Line Dual-End Fault Analyzer</h1>
-        <span>Analisa Gangguan SUTT GI Lokal vs GI Remote • COMTRADE &amp; R-X Impedance Locus</span>
-      </div>
+  <!-- HEADER -->
+  <div class="topbar">
+    <div>
+      <h1>Analisa Gangguan Bay Line (GI Lokal vs GI Remote)</h1>
+      <p>Perbandingan Arus, Tegangan, dan Finger Status CB pada kedua sisi penghantar</p>
     </div>
-
-    <div class="toolbar">
-      <label style="font-size:11px;color:var(--text-muted);">Skenario Simulasi:</label>
-      <select id="scenarioSelect" title="Pilih skenario simulasi gangguan 150kV">
-        <option value="rn_z1">1. Gangguan Fasa R-N (Zone 1 + POTT Aided Trip)</option>
-        <option value="st_z2">2. Gangguan Fasa S-T (85% Line - Zone 2 Remote)</option>
-        <option value="3ph_close">3. Gangguan 3-Fasa Close-In GI Lokal</option>
-        <option value="rn_ar">4. Gangguan R-N Temporer + Auto-Reclose Sukses</option>
+    <div class="controls">
+      <select id="simSelect" title="Contoh data simulasi gangguan">
+        <option value="rn_z1">Simulasi 1: Gangguan R-N (Trip Serentak Zone 1)</option>
+        <option value="st_z2">Simulasi 2: Gangguan S-T (Lokal Zone 2, Remote Zone 1)</option>
+        <option value="rn_ar">Simulasi 3: Gangguan R-N + Auto-Reclose</option>
       </select>
-
-      <button id="btnWaveMode" class="active" title="Tampilkan gelombang sesaat (Instantaneous)">Gelombang</button>
-      <button id="btnRmsMode" title="Tampilkan nilai RMS 1-Cycle">RMS 1-Cycle</button>
-      <button id="btnZoomIn" title="Perbesar sumbu waktu (+)">Zoom +</button>
-      <button id="btnZoomOut" title="Perkecil sumbu waktu (-)">Zoom -</button>
-      <button id="btnResetZoom" title="Reset tampilan waktu penuh">Reset</button>
+      <button id="btnZoomIn">Zoom +</button>
+      <button id="btnZoomOut">Zoom -</button>
+      <button id="btnReset">Reset Waktu</button>
     </div>
-  </header>
+  </div>
 
-  <div class="workspace">
-    <!-- LEFT SIDEBAR -->
-    <aside class="sidebar-left">
-      <!-- Upload GI Lokal -->
-      <div class="card">
-        <div class="card-title">
-          <span><i class="dot-local"></i>GI LOKAL (ATAS)</span>
-          <span id="localRateBadge" style="color:var(--local-color);font-size:10px;">4000 Hz</span>
+  <!-- UPLOAD & SINKRONISASI -->
+  <div class="upload-grid">
+    <div class="box">
+      <div class="box-title" style="color:var(--local);">
+        <span>1. Rekaman GI Lokal (Atas)</span>
+        <span id="fsLocal">4000 Hz</span>
+      </div>
+      <div class="dropzone" id="dropLocal">
+        <input type="file" id="inpLocal" multiple accept=".cfg,.dat,.CFG,.DAT" hidden />
+        Klik atau tarik file <b>.CFG &amp; .DAT</b> GI Lokal ke sini
+      </div>
+      <div class="file-info" id="infoLocal">Aktif: Data Simulasi GI Lokal</div>
+    </div>
+
+    <div class="box">
+      <div class="box-title" style="color:var(--remote);">
+        <span>2. Rekaman GI Remote (Bawah)</span>
+        <span id="fsRemote">4000 Hz</span>
+      </div>
+      <div class="dropzone" id="dropRemote">
+        <input type="file" id="inpRemote" multiple accept=".cfg,.dat,.CFG,.DAT" hidden />
+        Klik atau tarik file <b>.CFG &amp; .DAT</b> GI Remote ke sini
+      </div>
+      <div class="file-info" id="infoRemote">Aktif: Data Simulasi GI Remote</div>
+    </div>
+
+    <div class="box">
+      <div class="box-title">
+        <span>3. Sinkronisasi Waktu</span>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px;">
+        <span style="font-size:12px;color:var(--muted);">Geser Remote (ms):</span>
+        <input type="number" id="offsetMs" value="0" step="0.5" style="width:75px;text-align:right;" />
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button id="btnAutoAlign" class="primary" style="flex:1;">Sejajarkan Gangguan</button>
+        <button id="btnZeroOffset">0 ms</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LEGEND -->
+  <div class="legend-bar" style="margin-bottom:12px;">
+    <span style="font-weight:700;color:var(--text);">Keterangan Warna:</span>
+    <span class="leg-item"><i class="dot" style="background:#ef4444"></i>Fasa R (IR / VA)</span>
+    <span class="leg-item"><i class="dot" style="background:#eab308"></i>Fasa S (IS / VB)</span>
+    <span class="leg-item"><i class="dot" style="background:#3b82f6"></i>Fasa T (IT / VC)</span>
+    <span class="leg-item"><i class="dot" style="background:#a855f7"></i>Netral (IN / VN)</span>
+    <span class="leg-item"><i class="dot" style="background:#14b8a6"></i>Vsynch</span>
+    <span class="leg-item"><i class="dot" style="background:#10b981"></i>CB Close (52a)</span>
+    <span class="leg-item"><i class="dot" style="background:#ef4444"></i>Pickup / Trip</span>
+    <span style="margin-left:auto;color:var(--accent);">Klik / Geser pada grafik untuk membaca nilai pada waktu tertentu</span>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <div class="main-grid">
+    <!-- ATAS-BAWAH WAVEFORM & FINGER STATUS -->
+    <div class="charts-col">
+      <!-- GI LOKAL -->
+      <div class="station-card">
+        <div class="station-head">
+          <strong style="color:var(--local);" id="titleLocal">▲ GI LOKAL</strong>
+          <div class="readout-inline" id="valLocal">T: 0.0 ms</div>
         </div>
-        <div class="dropzone" id="dropLocal">
-          <input type="file" id="fileLocal" multiple accept=".cfg,.dat,.CFG,.DAT" hidden />
-          <p>Tarik file <strong>.CFG &amp; .DAT</strong> GI Lokal ke sini<br/>atau klik untuk memilih file</p>
-        </div>
-        <div class="file-status" id="statusLocal">
-          <span class="ok">● Simulasi: GI Lokal 150kV Aktif</span>
+        <div class="canvas-box">
+          <canvas id="cvLocal"></canvas>
         </div>
       </div>
 
-      <!-- Upload GI Remote -->
-      <div class="card">
-        <div class="card-title">
-          <span><i class="dot-remote"></i>GI REMOTE (BAWAH)</span>
-          <span id="remoteRateBadge" style="color:var(--remote-color);font-size:10px;">4000 Hz</span>
+      <!-- GI REMOTE -->
+      <div class="station-card">
+        <div class="station-head">
+          <strong style="color:var(--remote);" id="titleRemote">▼ GI REMOTE</strong>
+          <div class="readout-inline" id="valRemote">T: 0.0 ms</div>
         </div>
-        <div class="dropzone" id="dropRemote">
-          <input type="file" id="fileRemote" multiple accept=".cfg,.dat,.CFG,.DAT" hidden />
-          <p>Tarik file <strong>.CFG &amp; .DAT</strong> GI Remote ke sini<br/>atau klik untuk memilih file</p>
-        </div>
-        <div class="file-status" id="statusRemote">
-          <span class="ok">● Simulasi: GI Remote 150kV Aktif</span>
+        <div class="canvas-box">
+          <canvas id="cvRemote"></canvas>
         </div>
       </div>
+    </div>
 
-      <!-- Sinkronisasi Waktu -->
-      <div class="card">
-        <div class="card-title">Sinkronisasi Waktu (Alignment)</div>
-        <div class="align-grid">
-          <label for="remoteOffsetMs">Offset GI Remote (ms):</label>
-          <input type="number" id="remoteOffsetMs" value="0" step="0.5" />
-        </div>
-        <div style="margin-top:7px;display:flex;gap:5px;">
-          <button id="btnAutoAlign" style="flex:1;justify-content:center;" title="Sejajarkan waktu inception gangguan kedua GI">Auto-Align Fault</button>
-          <button id="btnZeroOffset" title="Reset offset ke 0 ms">0 ms</button>
-        </div>
+    <!-- RINGKASAN PERBANDINGAN LOKAL VS REMOTE -->
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      <div class="box">
+        <div class="box-title">Perbandingan Kinerja Proteksi &amp; CB</div>
+        <table class="comp-table">
+          <thead>
+            <tr>
+              <th>Parameter</th>
+              <th style="color:var(--local);">GI Lokal</th>
+              <th style="color:var(--remote);">GI Remote</th>
+            </tr>
+          </thead>
+          <tbody id="summaryBody"></tbody>
+        </table>
       </div>
 
-      <!-- Filter Kanal Analog & Digital -->
-      <div class="card">
-        <div class="card-title">Kanal Analog &amp; Digital</div>
-        <div class="channel-toggles">
-          <div class="toggle-row">
-            <label><input type="checkbox" id="chkIR" checked /><span class="swatch" style="background:var(--ph-r)"></span>Arus IR (Fasa R)</label>
-          </div>
-          <div class="toggle-row">
-            <label><input type="checkbox" id="chkIS" checked /><span class="swatch" style="background:var(--ph-s)"></span>Arus IS (Fasa S)</label>
-          </div>
-          <div class="toggle-row">
-            <label><input type="checkbox" id="chkIT" checked /><span class="swatch" style="background:var(--ph-t)"></span>Arus IT (Fasa T)</label>
-          </div>
-          <div class="toggle-row">
-            <label><input type="checkbox" id="chkIN" checked /><span class="swatch" style="background:var(--ph-n)"></span>Arus IN (Netral / 3I0)</label>
-          </div>
-          <hr style="border:none;border-top:1px solid var(--border);margin:3px 0;" />
-          <div class="toggle-row">
-            <label><input type="checkbox" id="chkVA" checked /><span class="swatch" style="background:var(--ph-r)"></span>Tegangan VA</label>
-          </div>
-          <div class="toggle-row">
-            <label><input type="checkbox" id="chkVB" checked /><span class="swatch" style="background:var(--ph-s)"></span>Tegangan VB</label>
-          </div>
-          <div class="toggle-row">
-            <label><input type="checkbox" id="chkVC" checked /><span class="swatch" style="background:var(--ph-t)"></span>Tegangan VC</label>
-          </div>
-          <div class="toggle-row">
-            <label><input type="checkbox" id="chkVN" checked /><span class="swatch" style="background:var(--ph-n)"></span>Tegangan VN (3V0)</label>
-          </div>
-          <div class="toggle-row">
-            <label><input type="checkbox" id="chkVsyn" checked /><span class="swatch" style="background:var(--ph-syn)"></span>Tegangan Vsynch (Bus/Line)</label>
-          </div>
-          <hr style="border:none;border-top:1px solid var(--border);margin:3px 0;" />
-          <div class="toggle-row">
-            <label><input type="checkbox" id="chkDigital" checked /><span class="swatch" style="background:#38bdf8"></span>Finger Status &amp; CB (52a/52b)</label>
-          </div>
-        </div>
-      </div>
-    </aside>
-
-    <!-- CENTER SPLIT CHARTS -->
-    <main class="center-pane">
-      <div class="chart-controls-bar">
-        <div class="cursor-readout">
-          <span>Kursor T: <b id="readCursorT">0.0 ms</b></span>
-          <span>T1: <b id="readT1">-</b></span>
-          <span>T2: <b id="readT2">-</b></span>
-          <span>Δt (T2-T1): <b id="readDeltaT" style="color:#fbbf24;">-</b></span>
-        </div>
-        <div style="display:flex;gap:6px;align-items:center;">
-          <button id="btnSetT1" title="Set kursor saat ini sebagai T1 (atau klik kiri)">Set T1</button>
-          <button id="btnSetT2" title="Set kursor saat ini sebagai T2 (atau Shift+Klik)">Set T2</button>
-          <span style="color:var(--text-dim);">Scroll: Zoom • Drag: Geser Kursor</span>
-        </div>
-      </div>
-
-      <div class="split-container">
-        <!-- TOP PANE: GI LOKAL -->
-        <section class="station-pane">
-          <div class="station-header">
-            <div class="station-name" style="color:var(--local-color);">
-              <span>▲ GI LOKAL:</span>
-              <span id="localTitle">GI SINGKAWANG 150kV - BAY LINE 1</span>
-            </div>
-            <div class="station-metrics" id="localMetrics">
-              <span>IR: 0 A</span><span>IS: 0 A</span><span>IT: 0 A</span><span>IN: 0 A</span>
-            </div>
-          </div>
-          <div class="canvas-wrapper">
-            <canvas id="canvasLocal" class="wave-canvas"></canvas>
-          </div>
-        </section>
-
-        <!-- BOTTOM PANE: GI REMOTE -->
-        <section class="station-pane">
-          <div class="station-header">
-            <div class="station-name" style="color:var(--remote-color);">
-              <span>▼ GI REMOTE:</span>
-              <span id="remoteTitle">GI BENGKAYANG 150kV - BAY LINE 1</span>
-            </div>
-            <div class="station-metrics" id="remoteMetrics">
-              <span>IR: 0 A</span><span>IS: 0 A</span><span>IT: 0 A</span><span>IN: 0 A</span>
-            </div>
-          </div>
-          <div class="canvas-wrapper">
-            <canvas id="canvasRemote" class="wave-canvas"></canvas>
-          </div>
-        </section>
-      </div>
-    </main>
-
-    <!-- RIGHT SIDEBAR -->
-    <aside class="sidebar-right">
-      <!-- Phasor Diagram -->
-      <div class="card">
-        <div class="card-title">
-          <span>Diagram Fasor (50 Hz @ Kursor)</span>
-          <span style="font-size:10px;color:var(--accent);">V &amp; I</span>
-        </div>
-        <div class="phasor-box">
-          <div class="phasor-item">
-            <h4 style="color:var(--local-color);">GI LOKAL</h4>
-            <canvas id="phasorLocal" width="130" height="130"></canvas>
-          </div>
-          <div class="phasor-item">
-            <h4 style="color:var(--remote-color);">GI REMOTE</h4>
-            <canvas id="phasorRemote" width="130" height="130"></canvas>
-          </div>
-        </div>
-      </div>
-
-      <!-- R-X Impedance Diagram -->
-      <div class="card">
-        <div class="card-title">
-          <span>Diagram Impedansi R-X (Distance)</span>
-          <span id="rxZoneBadge" style="font-size:10px;font-weight:700;color:var(--success);">NORMAL</span>
-        </div>
-
-        <div class="rx-controls">
-          <select id="rxStationSelect" title="Pilih sumber GI untuk kalkulasi impedansi">
-            <option value="local">GI Lokal</option>
-            <option value="remote">GI Remote</option>
-          </select>
-          <select id="rxLoopSelect" title="Pilih loop pengukuran impedansi">
-            <option value="AUTO">Loop: AUTO</option>
-            <option value="RN">Loop R-N</option>
-            <option value="SN">Loop S-N</option>
-            <option value="TN">Loop T-N</option>
-            <option value="RS">Loop R-S</option>
-            <option value="ST">Loop S-T</option>
-            <option value="TR">Loop T-R</option>
-          </select>
-          <button id="btnRxMho" class="active">Mho</button>
-          <button id="btnRxQuad">Quad</button>
-        </div>
-
-        <div class="rx-canvas-wrap">
-          <canvas id="rxCanvas" width="300" height="230"></canvas>
-          <div class="rx-readout">
-            <div class="rx-stat">
-              <span>Impedansi Z (Primer)</span>
-              <b id="rxZVal">0.00 ∠ 0.0° Ω</b>
-            </div>
-            <div class="rx-stat">
-              <span>Estimasi Lokasi Gangguan</span>
-              <b id="rxLocVal">- % Line</b>
-            </div>
-          </div>
-        </div>
-
-        <div class="rx-settings-grid" title="Parameter setting impedansi penghantar & kompensasi tanah">
-          <div>
-            <label>Z1 Line (Ω)</label>
-            <input type="number" id="setZLine" value="18.5" step="0.5" />
-          </div>
-          <div>
-            <label>Sudut (°)</label>
-            <input type="number" id="setZAng" value="78" step="1" />
-          </div>
-          <div>
-            <label>k0 Mag</label>
-            <input type="number" id="setK0" value="0.65" step="0.05" />
-          </div>
-        </div>
-      </div>
-
-      <!-- Ringkasan Analisa & Clearing Time -->
-      <div class="card">
-        <div class="card-title">Ringkasan Analisa Gangguan</div>
-        <div class="stat-grid">
-          <div class="stat-box">
-            <div class="lbl">Clearing Time Lokal</div>
-            <div class="val" id="statClearLocal" style="color:var(--local-color);">- ms</div>
-          </div>
-          <div class="stat-box">
-            <div class="lbl">Clearing Time Remote</div>
-            <div class="val" id="statClearRemote" style="color:var(--remote-color);">- ms</div>
-          </div>
-          <div class="stat-box">
-            <div class="lbl">Arus Gangguan Max (Lokal)</div>
-            <div class="val" id="statMaxILocal">- A</div>
-          </div>
-          <div class="stat-box">
-            <div class="lbl">Arus Gangguan Max (Remote)</div>
-            <div class="val" id="statMaxIRemote">- A</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Sequence of Events (SOE) -->
-      <div class="card" style="flex:1;">
-        <div class="card-title">
-          <span>Sequence of Events (SOE)</span>
-          <span style="font-size:10px;color:var(--text-dim);">Otomatis</span>
-        </div>
-        <div style="overflow-x:auto;">
-          <table class="soe-table">
+      <div class="box" style="flex:1;">
+        <div class="box-title">Urutan Kejadian (Finger Status &amp; CB)</div>
+        <div style="max-height:420px;overflow-y:auto;">
+          <table class="comp-table">
             <thead>
               <tr>
                 <th>Waktu</th>
                 <th>Sisi</th>
-                <th>Status / Event</th>
+                <th>Perubahan Status</th>
               </tr>
             </thead>
-            <tbody id="soeBody"></tbody>
+            <tbody id="eventBody"></tbody>
           </table>
         </div>
       </div>
-    </aside>
+    </div>
   </div>
 
   <script>
-    // =========================================================================
-    // STATE APLIKASI
-    // =========================================================================
     const state = {
       local: null,
       remote: null,
-      mode: 'wave', // 'wave' | 'rms'
-      viewStartMs: 0,
-      viewEndMs: 300,
-      cursorMs: 75,
-      t1Ms: null,
-      t2Ms: null,
-      remoteOffsetMs: 0,
-      rxShape: 'mho', // 'mho' | 'quad'
-      isDragging: false,
-      dragMode: 'cursor' // 'cursor' | 'pan'
+      viewStart: 0,
+      viewEnd: 320,
+      cursorMs: 80,
+      offsetMs: 0,
+      dragging: false
     };
 
     const COLORS = {
@@ -812,296 +364,211 @@
     };
 
     // =========================================================================
-    // GENERATOR SIMULASI GANGGUAN BAY LINE 150kV
+    // 1. GENERATOR SIMULASI GANGGUAN (UNTUK CONTOH LANGSUNG)
     // =========================================================================
-    function generateSimulatedData(scenario) {
-      const fs = 4000; // 4000 Hz (80 sampel per cycle 50Hz)
-      const durationSec = 0.35; // 350 ms
-      const totalSamples = Math.floor(fs * durationSec);
+    function createSimData(type) {
+      const fs = 4000;
+      const total = Math.floor(fs * 0.34); // 340 ms
       const w = 2 * Math.PI * 50;
 
-      // Parameter saluran 150kV (Z1 = 18.5 ohm ∠ 78 deg, panjang ~48 km)
-      const zLineMag = 18.5;
-      const zLineAng = 78 * Math.PI / 180;
-      const k0 = 0.65;
+      const faultStart = 60;
+      let clearLocal = 122;
+      let clearRemote = 128;
+      let recloseAt = null;
+      let faultPhase = 'RN';
 
-      let faultStartMs = 60;
-      let faultClearLocalMs = 125;
-      let faultClearRemoteMs = 132;
-      let recloseMs = null;
-      let faultType = 'RN';
-      let faultPosLocal = 0.35; // 35% dari GI Lokal
-
-      if (scenario === 'st_z2') {
-        faultType = 'ST';
-        faultPosLocal = 0.85; // 85% dari lokal (Zone 2 Lokal, Zone 1 Remote)
-        faultClearLocalMs = 310;
-        faultClearRemoteMs = 122;
-      } else if (scenario === '3ph_close') {
-        faultType = '3PH';
-        faultPosLocal = 0.08;
-        faultClearLocalMs = 115;
-        faultClearRemoteMs = 120;
-      } else if (scenario === 'rn_ar') {
-        faultType = 'RN';
-        faultPosLocal = 0.42;
-        faultClearLocalMs = 118;
-        faultClearRemoteMs = 124;
-        recloseMs = 260;
+      if (type === 'st_z2') {
+        faultPhase = 'ST';
+        clearLocal = 290;  // Lokal trip Zone 2
+        clearRemote = 118; // Remote trip Zone 1
+      } else if (type === 'rn_ar') {
+        faultPhase = 'RN';
+        clearLocal = 115;
+        clearRemote = 120;
+        recloseAt = 250;   // CB masuk kembali (Auto-Reclose)
       }
 
-      function buildStation(isLocal) {
-        const pos = isLocal ? faultPosLocal : (1 - faultPosLocal);
-        const clearMs = isLocal ? faultClearLocalMs : faultClearRemoteMs;
-        const zSource = isLocal ? 6.5 : 8.2; // Impedansi sumber (ohm)
-        const vPrefault = (150000 / Math.sqrt(3)) * Math.SQRT2; // Peak fasa-netral (~122.47 kV)
-        const iLoadPeak = (isLocal ? 320 : -315) * Math.SQRT2;
-        const loadAng = -18 * Math.PI / 180;
+      function buildSide(isLocal) {
+        const clearT = isLocal ? clearLocal : clearRemote;
+        const vPeak = (150000 / Math.sqrt(3)) * Math.SQRT2;
+        const iLoad = (isLocal ? 310 : -305) * Math.SQRT2;
+        const iFault = (isLocal ? 4200 : 3600) * Math.SQRT2;
 
-        // Hitung arus gangguan puncak berdasarkan jarak pos
-        const zFaultLoop = zSource + pos * zLineMag * (faultType === 'RN' ? (1 + k0) : 1);
-        const iFaultPeak = (vPrefault / zFaultLoop) * 0.92;
-        const faultAng = -76 * Math.PI / 180;
-
-        const timeMs = new Float64Array(totalSamples);
+        const timeMs = new Float64Array(total);
         const analog = {
-          IR: new Float64Array(totalSamples),
-          IS: new Float64Array(totalSamples),
-          IT: new Float64Array(totalSamples),
-          IN: new Float64Array(totalSamples),
-          VA: new Float64Array(totalSamples),
-          VB: new Float64Array(totalSamples),
-          VC: new Float64Array(totalSamples),
-          VN: new Float64Array(totalSamples),
-          Vsyn: new Float64Array(totalSamples)
+          IR: new Float64Array(total), IS: new Float64Array(total),
+          IT: new Float64Array(total), IN: new Float64Array(total),
+          VA: new Float64Array(total), VB: new Float64Array(total),
+          VC: new Float64Array(total), VN: new Float64Array(total),
+          Vsyn: new Float64Array(total)
         };
 
-        // Finger Status (Digital)
-        const digitalNames = [
+        const digNames = [
           'CB CLOSE (52a)',
           'CB OPEN (52b)',
           'RELAY PICKUP',
           'ZONE 1 TRIP',
           'ZONE 2 TRIP',
-          'TELEPROT TX/RX',
           'GENERAL TRIP',
           'AUTO RECLOSE'
         ];
-        const digital = digitalNames.map(() => new Uint8Array(totalSamples));
+        const digital = digNames.map(() => new Uint8Array(total));
 
-        // Dip tegangan saat gangguan proporsional terhadap jarak gangguan
-        const vDipRatio = Math.min(0.88, Math.max(0.15, (pos * zLineMag) / (zSource + pos * zLineMag)));
-
-        for (let i = 0; i < totalSamples; i++) {
+        for (let i = 0; i < total; i++) {
           const t = i / fs;
-          const tMs = t * 1000;
-          timeMs[i] = tMs;
+          const ms = t * 1000;
+          timeMs[i] = ms;
 
-          const inFault = (tMs >= faultStartMs && tMs < clearMs);
-          const isOpen = (tMs >= clearMs && (!recloseMs || tMs < recloseMs));
-          const isReclosed = (recloseMs && tMs >= recloseMs);
+          const inFault = ms >= faultStart && ms < clearT;
+          const isOpen = ms >= clearT && (!recloseAt || ms < recloseAt);
 
-          // DC Offset decaying
-          const tauDc = 0.045;
-          const dcDecay = inFault ? Math.exp(-(t - faultStartMs / 1000) / tauDc) : 0;
+          let ir = isOpen ? 0 : iLoad * Math.sin(w * t - 0.3);
+          let is = isOpen ? 0 : iLoad * Math.sin(w * t - 2 * Math.PI / 3 - 0.3);
+          let it = isOpen ? 0 : iLoad * Math.sin(w * t + 2 * Math.PI / 3 - 0.3);
 
-          // Default pre-fault / normal
-          let ir = isOpen ? 0 : iLoadPeak * Math.sin(w * t + loadAng);
-          let is = isOpen ? 0 : iLoadPeak * Math.sin(w * t - 2 * Math.PI / 3 + loadAng);
-          let it = isOpen ? 0 : iLoadPeak * Math.sin(w * t + 2 * Math.PI / 3 + loadAng);
-
-          let va = vPrefault * Math.sin(w * t);
-          let vb = vPrefault * Math.sin(w * t - 2 * Math.PI / 3);
-          let vc = vPrefault * Math.sin(w * t + 2 * Math.PI / 3);
-          // Vsynch dari sisi Busbar (tetap sehat saat line open)
-          let vsyn = vPrefault * Math.sin(w * t + (isOpen ? 0.04 : 0));
+          let va = vPeak * Math.sin(w * t);
+          let vb = vPeak * Math.sin(w * t - 2 * Math.PI / 3);
+          let vc = vPeak * Math.sin(w * t + 2 * Math.PI / 3);
+          let vsyn = vPeak * Math.sin(w * t + 0.03); // Tegangan Busbar referensi sinkron
 
           if (inFault) {
-            if (faultType === 'RN') {
-              ir = iFaultPeak * (Math.sin(w * t + faultAng) - Math.sin(faultAng) * dcDecay);
-              va = vPrefault * vDipRatio * Math.sin(w * t - 0.08);
-              // Sedikit kenaikan tegangan fasa sehat
-              vb *= 1.06;
-              vc *= 1.06;
-            } else if (faultType === 'ST') {
-              const iSt = iFaultPeak * 0.86;
-              is = iSt * (Math.sin(w * t - Math.PI / 2 + faultAng) - Math.sin(-Math.PI / 2 + faultAng) * dcDecay);
+            if (faultPhase === 'RN') {
+              ir = iFault * Math.sin(w * t - 1.25);
+              va *= 0.35;
+            } else if (faultPhase === 'ST') {
+              is = iFault * 0.9 * Math.sin(w * t - 2.2);
               it = -is;
-              const vMid = 0.5 * (vb + vc);
-              vb = vMid + 0.5 * (vb - vc) * vDipRatio;
-              vc = vMid - 0.5 * (vb - vc) * vDipRatio;
-            } else if (faultType === '3PH') {
-              ir = iFaultPeak * (Math.sin(w * t + faultAng) - Math.sin(faultAng) * dcDecay);
-              is = iFaultPeak * (Math.sin(w * t - 2 * Math.PI / 3 + faultAng) - Math.sin(-2 * Math.PI / 3 + faultAng) * dcDecay);
-              it = iFaultPeak * (Math.sin(w * t + 2 * Math.PI / 3 + faultAng) - Math.sin(2 * Math.PI / 3 + faultAng) * dcDecay);
-              va *= vDipRatio;
-              vb *= vDipRatio;
-              vc *= vDipRatio;
+              vb *= 0.45;
+              vc *= 0.45;
             }
           } else if (isOpen) {
-            // Tegangan sisi line turun ke 0 saat PMT terbuka
+            // Saat CB terbuka, tegangan sisi line nol, Vsynch tetap ada
             va = 0; vb = 0; vc = 0;
-          } else if (isReclosed) {
-            ir *= 0.95; is *= 0.95; it *= 0.95;
           }
 
-          analog.IR[i] = ir;
-          analog.IS[i] = is;
-          analog.IT[i] = it;
+          analog.IR[i] = ir; analog.IS[i] = is; analog.IT[i] = it;
           analog.IN[i] = ir + is + it;
-          analog.VA[i] = va;
-          analog.VB[i] = vb;
-          analog.VC[i] = vc;
+          analog.VA[i] = va; analog.VB[i] = vb; analog.VC[i] = vc;
           analog.VN[i] = (va + vb + vc) / 3;
           analog.Vsyn[i] = vsyn;
 
-          // Digital status
-          const cbClosed = !isOpen ? 1 : 0;
-          const pickup = (tMs >= faultStartMs + 6 && tMs < clearMs - 15) ? 1 : 0;
-          const isZ1 = (pos <= 0.80);
-          const z1Trip = (isZ1 && tMs >= faultStartMs + 18 && tMs < clearMs + 10) ? 1 : 0;
-          const z2Trip = (!isZ1 && tMs >= faultStartMs + 220 && tMs < clearMs + 10) ? 1 : 0;
-          const teleprot = (scenario === 'rn_z1' && tMs >= faultStartMs + 22 && tMs < clearMs + 5) ? 1 : 0;
-          const genTrip = (tMs >= clearMs - 45 && tMs < clearMs + 12) ? 1 : 0;
-          const arPulse = (recloseMs && tMs >= recloseMs - 10 && tMs <= recloseMs + 15) ? 1 : 0;
+          const cbClose = isOpen ? 0 : 1;
+          const pickup = (ms >= faultStart + 6 && ms < clearT - 15) ? 1 : 0;
+          const isZ2 = (type === 'st_z2' && isLocal);
+          const z1 = (!isZ2 && ms >= faultStart + 16 && ms < clearT + 8) ? 1 : 0;
+          const z2 = (isZ2 && ms >= faultStart + 180 && ms < clearT + 8) ? 1 : 0;
+          const trip = (ms >= clearT - 42 && ms < clearT + 10) ? 1 : 0;
+          const ar = (recloseAt && ms >= recloseAt - 8 && ms <= recloseAt + 15) ? 1 : 0;
 
-          digital[0][i] = cbClosed;
-          digital[1][i] = cbClosed ? 0 : 1;
+          digital[0][i] = cbClose;
+          digital[1][i] = cbClose ? 0 : 1;
           digital[2][i] = pickup;
-          digital[3][i] = z1Trip;
-          digital[4][i] = z2Trip;
-          digital[5][i] = teleprot;
-          digital[6][i] = genTrip;
-          digital[7][i] = arPulse;
+          digital[3][i] = z1;
+          digital[4][i] = z2;
+          digital[5][i] = trip;
+          digital[6][i] = ar;
         }
 
         return {
-          stationName: isLocal ? 'GI SINGKAWANG 150kV - BAY LINE 1' : 'GI BENGKAYANG 150kV - BAY LINE 1',
-          fs,
-          timeMs,
-          analog,
-          digitalNames,
-          digital
+          name: isLocal ? 'GI LOKAL (SINGKAWANG 150kV)' : 'GI REMOTE (BENGKAYANG 150kV)',
+          fs, timeMs, analog, digNames, digital
         };
       }
 
-      return {
-        local: buildStation(true),
-        remote: buildStation(false)
-      };
+      return { local: buildSide(true), remote: buildSide(false) };
     }
 
     // =========================================================================
-    // PARSER COMTRADE IEEE C37.111 (.CFG & .DAT ASCII / BINARY)
+    // 2. PARSER FILE COMTRADE (.CFG & .DAT ASCII / BINARY)
     // =========================================================================
-    function parseComtradeCfg(cfgText) {
-      const lines = cfgText.split(/\r?\n/).map(l => l.trim()).filter(l => l.length > 0);
-      const header = lines[0].split(',');
-      const stationName = `${header[0] || 'SUBSTATION'} - ${header[1] || 'BAY LINE'}`;
+    function parseCfg(text) {
+      const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const h = lines[0].split(',');
+      const stationName = `${h[0] || 'GI'} - ${h[1] || 'BAY LINE'}`;
 
-      const counts = lines[1].split(',');
-      const totalCh = parseInt(counts[0], 10);
-      const numAnalog = parseInt(counts[1].replace(/A/i, ''), 10);
-      const numDigital = parseInt(counts[2].replace(/D/i, ''), 10);
+      const c = lines[1].split(',');
+      const numA = parseInt(c[1].replace(/A/i, ''), 10);
+      const numD = parseInt(c[2].replace(/D/i, ''), 10);
 
-      const analogDefs = [];
-      let lineIdx = 2;
-      for (let i = 0; i < numAnalog; i++, lineIdx++) {
-        const p = lines[lineIdx].split(',');
-        analogDefs.push({
-          idx: parseInt(p[0], 10),
-          name: (p[1] || `CH${i + 1}`).trim(),
+      const aDefs = [];
+      let idx = 2;
+      for (let i = 0; i < numA; i++, idx++) {
+        const p = lines[idx].split(',');
+        aDefs.push({
+          name: (p[1] || '').trim(),
           phase: (p[2] || '').trim(),
           unit: (p[4] || '').trim(),
           a: parseFloat(p[5]) || 1,
           b: parseFloat(p[6]) || 0,
-          primary: parseFloat(p[10]) || 1,
-          secondary: parseFloat(p[11]) || 1,
+          pri: parseFloat(p[10]) || 1,
+          sec: parseFloat(p[11]) || 1,
           ps: (p[12] || 'P').trim().toUpperCase()
         });
       }
 
-      const digitalDefs = [];
-      for (let i = 0; i < numDigital; i++, lineIdx++) {
-        const p = lines[lineIdx].split(',');
-        digitalDefs.push({
-          idx: parseInt(p[0], 10),
-          name: (p[1] || `DIG${i + 1}`).trim()
-        });
+      const dDefs = [];
+      for (let i = 0; i < numD; i++, idx++) {
+        const p = lines[idx].split(',');
+        dDefs.push((p[1] || `STATUS ${i + 1}`).trim());
       }
 
-      const lineFreq = parseFloat(lines[lineIdx++]) || 50;
-      const nRates = parseInt(lines[lineIdx++], 10) || 1;
+      idx++; // freq
+      const nRates = parseInt(lines[idx++], 10) || 1;
       let fs = 4000;
-      let endSample = 0;
-      for (let r = 0; r < nRates; r++, lineIdx++) {
-        const rp = lines[lineIdx].split(',');
-        if (r === 0) {
-          fs = parseFloat(rp[0]) || 4000;
-          endSample = parseInt(rp[1], 10) || 0;
-        }
+      for (let r = 0; r < nRates; r++, idx++) {
+        if (r === 0) fs = parseFloat(lines[idx].split(',')[0]) || 4000;
       }
+      idx += 2; // timestamps
+      const format = (lines[idx] || 'ASCII').toUpperCase();
 
-      // Skip 2 timestamp lines
-      lineIdx += 2;
-      const dataType = (lines[lineIdx] || 'ASCII').trim().toUpperCase();
-
-      return { stationName, numAnalog, numDigital, analogDefs, digitalDefs, lineFreq, fs, endSample, dataType };
+      return { stationName, numA, numD, aDefs, dDefs, fs, format };
     }
 
-    function parseComtradeDat(cfg, arrayBuffer) {
-      const { numAnalog, numDigital, analogDefs, digitalDefs, fs, dataType } = cfg;
-      let rows = [];
+    function parseDat(cfg, buf) {
+      const { numA, numD, aDefs, dDefs, fs, format } = cfg;
+      const rows = [];
 
-      if (dataType.includes('BINARY')) {
-        const dv = new DataView(arrayBuffer);
-        const numDigWords = Math.ceil(numDigital / 16);
-        const bytesPerRow = 4 + 4 + numAnalog * 2 + numDigWords * 2;
-        const nSamples = Math.floor(arrayBuffer.byteLength / bytesPerRow);
+      if (format.includes('BINARY')) {
+        const dv = new DataView(buf);
+        const digWords = Math.ceil(numD / 16);
+        const rowBytes = 8 + numA * 2 + digWords * 2;
+        const n = Math.floor(buf.byteLength / rowBytes);
 
-        for (let s = 0; s < nSamples; s++) {
-          const offset = s * bytesPerRow;
-          const tsUs = dv.getUint32(offset + 4, true);
-          const aVals = new Float64Array(numAnalog);
-          for (let a = 0; a < numAnalog; a++) {
-            const raw = dv.getInt16(offset + 8 + a * 2, true);
-            const def = analogDefs[a];
-            let val = raw * def.a + def.b;
-            if (def.ps === 'S' && def.secondary > 0) {
-              val = val * (def.primary / def.secondary);
-            }
-            aVals[a] = val;
+        for (let s = 0; s < n; s++) {
+          const off = s * rowBytes;
+          const tsUs = dv.getUint32(off + 4, true);
+          const aVals = new Float64Array(numA);
+          for (let a = 0; a < numA; a++) {
+            const raw = dv.getInt16(off + 8 + a * 2, true);
+            const d = aDefs[a];
+            let v = raw * d.a + d.b;
+            if (d.ps === 'S' && d.sec > 0) v *= (d.pri / d.sec);
+            aVals[a] = v;
           }
-          const dVals = new Uint8Array(numDigital);
-          const digOffset = offset + 8 + numAnalog * 2;
-          for (let d = 0; d < numDigital; d++) {
-            const wordIdx = Math.floor(d / 16);
-            const bitIdx = d % 16;
-            const word = dv.getUint16(digOffset + wordIdx * 2, true);
-            dVals[d] = (word >> bitIdx) & 1;
+          const dVals = new Uint8Array(numD);
+          const dOff = off + 8 + numA * 2;
+          for (let d = 0; d < numD; d++) {
+            const w = dv.getUint16(dOff + Math.floor(d / 16) * 2, true);
+            dVals[d] = (w >> (d % 16)) & 1;
           }
           rows.push({ tsUs, aVals, dVals });
         }
       } else {
-        const text = new TextDecoder('utf-8').decode(arrayBuffer);
-        const lines = text.split(/\r?\n/).filter(l => l.trim().length > 0);
+        const lines = new TextDecoder().decode(buf).split(/\r?\n/).filter(l => l.trim());
         for (let s = 0; s < lines.length; s++) {
           const p = lines[s].split(',');
-          if (p.length < 2 + numAnalog) continue;
+          if (p.length < 2 + numA) continue;
           const tsUs = parseFloat(p[1]) || (s * (1e6 / fs));
-          const aVals = new Float64Array(numAnalog);
-          for (let a = 0; a < numAnalog; a++) {
-            const raw = parseFloat(p[2 + a]) || 0;
-            const def = analogDefs[a];
-            let val = raw * def.a + def.b;
-            if (def.ps === 'S' && def.secondary > 0) {
-              val = val * (def.primary / def.secondary);
-            }
-            aVals[a] = val;
+          const aVals = new Float64Array(numA);
+          for (let a = 0; a < numA; a++) {
+            const d = aDefs[a];
+            let v = (parseFloat(p[2 + a]) || 0) * d.a + d.b;
+            if (d.ps === 'S' && d.sec > 0) v *= (d.pri / d.sec);
+            aVals[a] = v;
           }
-          const dVals = new Uint8Array(numDigital);
-          for (let d = 0; d < numDigital; d++) {
-            dVals[d] = parseInt(p[2 + numAnalog + d], 10) ? 1 : 0;
+          const dVals = new Uint8Array(numD);
+          for (let d = 0; d < numD; d++) {
+            dVals[d] = parseInt(p[2 + numA + d], 10) ? 1 : 0;
           }
           rows.push({ tsUs, aVals, dVals });
         }
@@ -1111,215 +578,88 @@
       const timeMs = new Float64Array(n);
       const t0 = n > 0 ? rows[0].tsUs : 0;
       for (let i = 0; i < n; i++) {
-        timeMs[i] = (fs > 0 && rows[i].tsUs === 0 && i > 0)
-          ? (i * 1000 / fs)
-          : (rows[i].tsUs - t0) / 1000;
+        timeMs[i] = (rows[i].tsUs === 0 && i > 0) ? (i * 1000 / fs) : (rows[i].tsUs - t0) / 1000;
       }
 
-      // Pemetaan otomatis kanal IR, IS, IT, IN, VA, VB, VC, VN, Vsyn
+      // Auto-mapping kanal IR, IS, IT, IN, VA, VB, VC, VN, Vsyn
+      const used = new Set();
+      function findCh(regexList, unitChar) {
+        for (let i = 0; i < aDefs.length; i++) {
+          if (used.has(i)) continue;
+          const str = `${aDefs[i].name} ${aDefs[i].phase}`.toUpperCase();
+          const u = aDefs[i].unit.toUpperCase();
+          if (unitChar && !u.includes(unitChar) && !str.includes(unitChar)) continue;
+          if (regexList.some(rx => rx.test(str))) { used.add(i); return i; }
+        }
+        return -1;
+      }
+
+      const m = {
+        IR: findCh([/\bI[AR1]\b/, /IA/, /IR/, /I_L1/], 'A'),
+        IS: findCh([/\bI[BS2]\b/, /IB/, /IS/, /I_L2/], 'A'),
+        IT: findCh([/\bI[CT3]\b/, /IC/, /IT/, /I_L3/], 'A'),
+        IN: findCh([/\bI[NG0]\b/, /3I0/, /IN/, /IG/], 'A'),
+        VA: findCh([/\bV[AR1]\b/, /\bU[AR1]\b/, /VA/, /VR/, /UA/], 'V'),
+        VB: findCh([/\bV[BS2]\b/, /\bU[BS2]\b/, /VB/, /VS/, /UB/], 'V'),
+        VC: findCh([/\bV[CT3]\b/, /\bU[CT3]\b/, /VC/, /VT/, /UC/], 'V'),
+        VN: findCh([/\bV[NG0]\b/, /3V0/, /VN/, /UN/], 'V'),
+        Vsyn: findCh([/SYN/, /BUS/, /ULINE/], 'V')
+      };
+
       const analog = {
         IR: new Float64Array(n), IS: new Float64Array(n), IT: new Float64Array(n), IN: new Float64Array(n),
         VA: new Float64Array(n), VB: new Float64Array(n), VC: new Float64Array(n), VN: new Float64Array(n),
         Vsyn: new Float64Array(n)
       };
 
-      const usedIdx = new Set();
-      function findAnalog(patterns, unitHint) {
-        for (let i = 0; i < analogDefs.length; i++) {
-          if (usedIdx.has(i)) continue;
-          const label = `${analogDefs[i].name} ${analogDefs[i].phase}`.toUpperCase();
-          const unit = analogDefs[i].unit.toUpperCase();
-          if (unitHint && !unit.includes(unitHint) && !label.includes(unitHint)) continue;
-          if (patterns.some(rx => rx.test(label))) {
-            usedIdx.add(i);
-            return i;
-          }
-        }
-        return -1;
-      }
-
-      const map = {
-        IR: findAnalog([/\bI[AR1]\b/, /IA/, /IR/, /I_L1/], 'A'),
-        IS: findAnalog([/\bI[BS2]\b/, /IB/, /IS/, /I_L2/], 'A'),
-        IT: findAnalog([/\bI[CT3]\b/, /IC/, /IT/, /I_L3/], 'A'),
-        IN: findAnalog([/\bI[NG0]\b/, /3I0/, /IN/, /IG/, /IRES/], 'A'),
-        VA: findAnalog([/\bV[AR1]\b/, /\bU[AR1]\b/, /VA/, /VR/, /UA/], 'V'),
-        VB: findAnalog([/\bV[BS2]\b/, /\bU[BS2]\b/, /VB/, /VS/, /UB/], 'V'),
-        VC: findAnalog([/\bV[CT3]\b/, /\bU[CT3]\b/, /VC/, /VT/, /UC/], 'V'),
-        VN: findAnalog([/\bV[NG0]\b/, /3V0/, /VN/, /UN/, /VRES/], 'V'),
-        Vsyn: findAnalog([/SYN/, /BUS/, /V_L/, /ULINE/], 'V')
-      };
-
       for (let i = 0; i < n; i++) {
-        const row = rows[i].aVals;
-        if (map.IR >= 0) analog.IR[i] = row[map.IR];
-        if (map.IS >= 0) analog.IS[i] = row[map.IS];
-        if (map.IT >= 0) analog.IT[i] = row[map.IT];
-        analog.IN[i] = map.IN >= 0 ? row[map.IN] : (analog.IR[i] + analog.IS[i] + analog.IT[i]);
+        const r = rows[i].aVals;
+        if (m.IR >= 0) analog.IR[i] = r[m.IR];
+        if (m.IS >= 0) analog.IS[i] = r[m.IS];
+        if (m.IT >= 0) analog.IT[i] = r[m.IT];
+        analog.IN[i] = m.IN >= 0 ? r[m.IN] : (analog.IR[i] + analog.IS[i] + analog.IT[i]);
 
-        if (map.VA >= 0) analog.VA[i] = row[map.VA];
-        if (map.VB >= 0) analog.VB[i] = row[map.VB];
-        if (map.VC >= 0) analog.VC[i] = row[map.VC];
-        analog.VN[i] = map.VN >= 0 ? row[map.VN] : ((analog.VA[i] + analog.VB[i] + analog.VC[i]) / 3);
-        if (map.Vsyn >= 0) analog.Vsyn[i] = row[map.Vsyn];
+        if (m.VA >= 0) analog.VA[i] = r[m.VA];
+        if (m.VB >= 0) analog.VB[i] = r[m.VB];
+        if (m.VC >= 0) analog.VC[i] = r[m.VC];
+        analog.VN[i] = m.VN >= 0 ? r[m.VN] : ((analog.VA[i] + analog.VB[i] + analog.VC[i]) / 3);
+        if (m.Vsyn >= 0) analog.Vsyn[i] = r[m.Vsyn];
       }
 
-      // Ambil maksimal 10 kanal digital pertama untuk tampilan rapi
-      const maxDig = Math.min(numDigital, 10);
-      const digitalNames = [];
+      // Ambil maksimal 12 status digital pertama
+      const maxD = Math.min(numD, 12);
+      const digNames = dDefs.slice(0, maxD);
       const digital = [];
-      for (let d = 0; d < maxDig; d++) {
-        digitalNames.push(digitalDefs[d].name);
+      for (let d = 0; d < maxD; d++) {
         const arr = new Uint8Array(n);
         for (let i = 0; i < n; i++) arr[i] = rows[i].dVals[d];
         digital.push(arr);
       }
 
-      return {
-        stationName: cfg.stationName,
-        fs: cfg.fs,
-        timeMs,
-        analog,
-        digitalNames,
-        digital
-      };
+      return { name: cfg.stationName, fs, timeMs, analog, digNames, digital };
     }
 
     // =========================================================================
-    // DSP: DFT 1-CYCLE (50 HZ) UNTUK FASOR, RMS & IMPEDANSI R-X
+    // 3. GAMBAR GRAFIK (ARUS, TEGANGAN & FINGER STATUS CB)
     // =========================================================================
-    function getSampleIndexAtMs(station, targetMs) {
-      if (!station || station.timeMs.length === 0) return 0;
-      const arr = station.timeMs;
-      if (targetMs <= arr[0]) return 0;
-      if (targetMs >= arr[arr.length - 1]) return arr.length - 1;
+    function idxAtMs(st, ms) {
+      if (!st || st.timeMs.length === 0) return 0;
+      const arr = st.timeMs;
+      if (ms <= arr[0]) return 0;
+      if (ms >= arr[arr.length - 1]) return arr.length - 1;
       let lo = 0, hi = arr.length - 1;
       while (lo < hi) {
         const mid = (lo + hi) >> 1;
-        if (arr[mid] < targetMs) lo = mid + 1;
+        if (arr[mid] < ms) lo = mid + 1;
         else hi = mid;
       }
       return lo;
     }
 
-    function computePhasor(station, channelName, centerIdx) {
-      if (!station) return { mag: 0, angRad: 0, re: 0, im: 0 };
-      const arr = station.analog[channelName];
-      const N = Math.max(8, Math.round(station.fs / 50)); // 1 cycle 50 Hz
-      const start = Math.max(0, centerIdx - Math.floor(N / 2));
-      const end = Math.min(arr.length, start + N);
-      const len = end - start;
-      if (len < 4) return { mag: 0, angRad: 0, re: 0, im: 0 };
-
-      let re = 0, im = 0;
-      for (let k = 0; k < len; k++) {
-        const angle = (2 * Math.PI * k) / N;
-        re += arr[start + k] * Math.cos(angle);
-        im -= arr[start + k] * Math.sin(angle);
-      }
-      // Koreksi fasa terhadap referensi t=0
-      const refAngle = (2 * Math.PI * start) / N;
-      const reRot = re * Math.cos(refAngle) - im * Math.sin(refAngle);
-      const imRot = re * Math.sin(refAngle) + im * Math.cos(refAngle);
-
-      const scale = Math.SQRT2 / len; // RMS phasor
-      const mag = Math.hypot(reRot, imRot) * scale;
-      const angRad = Math.atan2(imRot, reRot);
-      return { mag, angRad, re: mag * Math.cos(angRad), im: mag * Math.sin(angRad) };
-    }
-
-    // Operasi Bilangan Kompleks untuk Impedansi R-X
-    const C = {
-      add: (a, b) => ({ re: a.re + b.re, im: a.im + b.im }),
-      sub: (a, b) => ({ re: a.re - b.re, im: a.im - b.im }),
-      mul: (a, b) => ({ re: a.re * b.re - a.im * b.im, im: a.re * b.im + a.im * b.re }),
-      div: (a, b) => {
-        const denom = b.re * b.re + b.im * b.im;
-        if (denom < 1e-6) return { re: 999, im: 999 };
-        return {
-          re: (a.re * b.re + a.im * b.im) / denom,
-          im: (a.im * b.re - a.re * b.im) / denom
-        };
-      }
-    };
-
-    function computeImpedanceAtIdx(station, idx, loopMode, k0Mag, zLineAngRad) {
-      const va = computePhasor(station, 'VA', idx);
-      const vb = computePhasor(station, 'VB', idx);
-      const vc = computePhasor(station, 'VC', idx);
-      const ia = computePhasor(station, 'IR', idx);
-      const ib = computePhasor(station, 'IS', idx);
-      const ic = computePhasor(station, 'IT', idx);
-      const inRes = computePhasor(station, 'IN', idx);
-
-      // Faktor kompensasi tanah k0 sejajar sudut saluran
-      const k0 = { re: k0Mag * Math.cos(0), im: k0Mag * Math.sin(0) };
-
-      let loop = loopMode;
-      if (loop === 'AUTO') {
-        const maxI = Math.max(ia.mag, ib.mag, ic.mag);
-        if (inRes.mag > 0.25 * maxI && inRes.mag > 80) {
-          if (ia.mag >= ib.mag && ia.mag >= ic.mag) loop = 'RN';
-          else if (ib.mag >= ia.mag && ib.mag >= ic.mag) loop = 'SN';
-          else loop = 'TN';
-        } else {
-          const iab = Math.hypot(ia.re - ib.re, ia.im - ib.im);
-          const ibc = Math.hypot(ib.re - ic.re, ib.im - ic.im);
-          const ica = Math.hypot(ic.re - ia.re, ic.im - ia.im);
-          if (iab >= ibc && iab >= ica) loop = 'RS';
-          else if (ibc >= iab && ibc >= ica) loop = 'ST';
-          else loop = 'TR';
-        }
-      }
-
-      let Vloop = va, Iloop = ia;
-      if (loop === 'RN') {
-        Vloop = va;
-        Iloop = C.add(ia, C.mul(k0, inRes));
-      } else if (loop === 'SN') {
-        Vloop = vb;
-        Iloop = C.add(ib, C.mul(k0, inRes));
-      } else if (loop === 'TN') {
-        Vloop = vc;
-        Iloop = C.add(ic, C.mul(k0, inRes));
-      } else if (loop === 'RS') {
-        Vloop = C.sub(va, vb);
-        Iloop = C.sub(ia, ib);
-      } else if (loop === 'ST') {
-        Vloop = C.sub(vb, vc);
-        Iloop = C.sub(ib, ic);
-      } else if (loop === 'TR') {
-        Vloop = C.sub(vc, va);
-        Iloop = C.sub(ic, ia);
-      }
-
-      const Z = C.div(Vloop, Iloop);
-      return { R: Z.re, X: Z.im, loop };
-    }
-
-    // =========================================================================
-    // RENDERING GRAFIK GELOMBANG & DIGITAL FINGER STATUS
-    // =========================================================================
-    function getActiveAnalogChannels() {
-      const list = [];
-      if (document.getElementById('chkIR').checked) list.push({ key: 'IR', group: 'I', label: 'IR (A)' });
-      if (document.getElementById('chkIS').checked) list.push({ key: 'IS', group: 'I', label: 'IS (A)' });
-      if (document.getElementById('chkIT').checked) list.push({ key: 'IT', group: 'I', label: 'IT (A)' });
-      if (document.getElementById('chkIN').checked) list.push({ key: 'IN', group: 'I', label: 'IN (A)' });
-
-      if (document.getElementById('chkVA').checked) list.push({ key: 'VA', group: 'V', label: 'VA (kV)' });
-      if (document.getElementById('chkVB').checked) list.push({ key: 'VB', group: 'V', label: 'VB (kV)' });
-      if (document.getElementById('chkVC').checked) list.push({ key: 'VC', group: 'V', label: 'VC (kV)' });
-      if (document.getElementById('chkVN').checked) list.push({ key: 'VN', group: 'V', label: 'VN (kV)' });
-      if (document.getElementById('chkVsyn').checked) list.push({ key: 'Vsyn', group: 'V', label: 'Vsyn (kV)' });
-      return list;
-    }
-
-    function drawStationCanvas(canvas, station, timeShiftMs) {
-      if (!station) return;
+    function drawStation(canvas, st, shiftMs) {
+      if (!st) return;
       const dpr = window.devicePixelRatio || 1;
       const rect = canvas.parentElement.getBoundingClientRect();
-      if (rect.width === 0 || rect.height === 0) return;
       canvas.width = rect.width * dpr;
       canvas.height = rect.height * dpr;
 
@@ -1328,853 +668,437 @@
       const W = rect.width;
       const H = rect.height;
 
-      ctx.fillStyle = '#080b12';
+      ctx.fillStyle = '#0b1120';
       ctx.fillRect(0, 0, W, H);
 
-      const leftMargin = 62;
-      const rightMargin = 12;
-      const plotW = W - leftMargin - rightMargin;
-      if (plotW <= 20) return;
+      const leftPad = 88;
+      const rightPad = 12;
+      const plotW = W - leftPad - rightPad;
+      if (plotW < 30) return;
 
-      const showDigital = document.getElementById('chkDigital').checked && station.digital.length > 0;
-      const digitalH = showDigital ? Math.min(130, Math.max(76, station.digital.length * 14)) : 0;
-      const analogH = H - digitalH - 18;
+      const nDig = st.digital.length;
+      const digH = nDig > 0 ? Math.min(135, Math.max(85, nDig * 15)) : 0;
+      const analogH = H - digH - 18;
+      const iH = analogH * 0.52;
+      const vH = analogH * 0.48;
 
-      const iPaneH = analogH * 0.52;
-      const vPaneH = analogH * 0.48;
+      const t0 = state.viewStart;
+      const t1 = state.viewEnd;
+      const span = Math.max(1, t1 - t0);
+      const xOf = (t) => leftPad + ((t - t0) / span) * plotW;
 
-      const tStart = state.viewStartMs;
-      const tEnd = state.viewEndMs;
-      const tSpan = Math.max(1, tEnd - tStart);
-      const xOfTime = (t) => leftMargin + ((t - tStart) / tSpan) * plotW;
-
-      // Grid Vertikal Waktu
-      ctx.strokeStyle = '#161e2e';
+      // Grid waktu vertikal
+      ctx.strokeStyle = '#1e293b';
       ctx.lineWidth = 1;
-      const stepMs = Math.pow(10, Math.floor(Math.log10(tSpan / 6)));
-      const niceStep = (tSpan / stepMs > 12) ? stepMs * 2 : stepMs;
-      const firstTick = Math.ceil(tStart / niceStep) * niceStep;
-
       ctx.font = '10px Consolas, monospace';
-      ctx.fillStyle = '#6b7280';
-      for (let t = firstTick; t <= tEnd; t += niceStep) {
-        const x = xOfTime(t);
-        ctx.beginPath();
-        ctx.moveTo(x, 0);
-        ctx.lineTo(x, H - 16);
-        ctx.stroke();
-        ctx.fillText(`${t.toFixed(0)}ms`, x + 2, H - 4);
+      ctx.fillStyle = '#64748b';
+      const step = Math.max(5, Math.round(span / 8 / 5) * 5);
+      for (let t = Math.ceil(t0 / step) * step; t <= t1; t += step) {
+        const x = xOf(t);
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H - 16); ctx.stroke();
+        ctx.fillText(`${t}ms`, x + 2, H - 4);
       }
 
-      // Pemisah Pane Arus, Tegangan, dan Digital
-      ctx.strokeStyle = '#263248';
+      // Garis batas antar panel
+      ctx.strokeStyle = '#334155';
       ctx.beginPath();
-      ctx.moveTo(0, iPaneH); ctx.lineTo(W, iPaneH);
-      if (showDigital) {
-        ctx.moveTo(0, analogH); ctx.lineTo(W, analogH);
-      }
+      ctx.moveTo(0, iH); ctx.lineTo(W, iH);
+      ctx.moveTo(0, analogH); ctx.lineTo(W, analogH);
       ctx.stroke();
 
-      const activeCh = getActiveAnalogChannels();
-      const iChs = activeCh.filter(c => c.group === 'I');
-      const vChs = activeCh.filter(c => c.group === 'V');
+      const iStart = Math.max(0, idxAtMs(st, t0 - shiftMs) - 2);
+      const iEnd = Math.min(st.timeMs.length - 1, idxAtMs(st, t1 - shiftMs) + 2);
 
-      // Cari skala maksimum pada rentang tampilan
-      const idxStart = Math.max(0, getSampleIndexAtMs(station, tStart - timeShiftMs) - 5);
-      const idxEnd = Math.min(station.timeMs.length - 1, getSampleIndexAtMs(station, tEnd - timeShiftMs) + 5);
-
-      function getMaxAbs(chs) {
-        let maxV = 10;
-        for (const ch of chs) {
-          const arr = station.analog[ch.key];
-          for (let i = idxStart; i <= idxEnd; i++) {
+      function maxPeak(keys) {
+        let m = 10;
+        for (const k of keys) {
+          const arr = st.analog[k];
+          for (let i = iStart; i <= iEnd; i++) {
             const v = Math.abs(arr[i]);
-            if (v > maxV) maxV = v;
+            if (v > m) m = v;
           }
         }
-        return maxV * 1.12;
+        return m * 1.15;
       }
 
-      const maxI = getMaxAbs(iChs);
-      const maxV = getMaxAbs(vChs);
+      const maxI = maxPeak(['IR', 'IS', 'IT', 'IN']);
+      const maxV = maxPeak(['VA', 'VB', 'VC', 'VN', 'Vsyn']);
 
       // Label Sumbu Kiri
-      ctx.fillStyle = '#9ca3af';
+      ctx.fillStyle = '#cbd5e1';
       ctx.font = 'bold 10px sans-serif';
-      ctx.fillText('ARUS (A)', 6, 13);
+      ctx.fillText('ARUS (IR,IS,IT,IN)', 6, 14);
       ctx.font = '10px Consolas, monospace';
-      ctx.fillText(`±${(maxI / 1000).toFixed(1)}kA`, 6, 26);
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillText(`±${(maxI / 1000).toFixed(1)} kA`, 6, 27);
 
+      ctx.fillStyle = '#cbd5e1';
       ctx.font = 'bold 10px sans-serif';
-      ctx.fillText('TEG (kV)', 6, iPaneH + 13);
+      ctx.fillText('TEG (VA..Vsyn)', 6, iH + 14);
       ctx.font = '10px Consolas, monospace';
-      ctx.fillText(`±${(maxV / 1000).toFixed(0)}kV`, 6, iPaneH + 26);
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillText(`±${(maxV / 1000).toFixed(0)} kV`, 6, iH + 27);
 
-      // Garis Nol Arus & Tegangan
-      ctx.strokeStyle = '#1f2937';
-      ctx.setLineDash([3, 3]);
-      ctx.beginPath();
-      ctx.moveTo(leftMargin, iPaneH / 2); ctx.lineTo(W - rightMargin, iPaneH / 2);
-      ctx.moveTo(leftMargin, iPaneH + vPaneH / 2); ctx.lineTo(W - rightMargin, iPaneH + vPaneH / 2);
-      ctx.stroke();
-      ctx.setLineDash([]);
-
-      // Fungsi Plot Gelombang / RMS
-      const samplesPerCycle = Math.max(4, Math.round(station.fs / 50));
-      function plotGroup(chs, topY, paneH, maxVal) {
+      // Plot gelombang analog
+      function plotKeys(keys, topY, paneH, maxVal) {
         const midY = topY + paneH / 2;
-        const scaleY = (paneH * 0.45) / maxVal;
-        const step = Math.max(1, Math.floor((idxEnd - idxStart) / (plotW * 1.5)));
+        const scaleY = (paneH * 0.44) / maxVal;
+        const stride = Math.max(1, Math.floor((iEnd - iStart) / (plotW * 1.5)));
 
-        for (const ch of chs) {
-          const arr = station.analog[ch.key];
-          ctx.strokeStyle = COLORS[ch.key];
+        for (const k of keys) {
+          const arr = st.analog[k];
+          ctx.strokeStyle = COLORS[k];
           ctx.lineWidth = 1.4;
           ctx.beginPath();
-          let started = false;
-
-          for (let i = idxStart; i <= idxEnd; i += step) {
-            const x = xOfTime(station.timeMs[i] + timeShiftMs);
-            let val = arr[i];
-            if (state.mode === 'rms') {
-              // Hitung RMS cepat 1-cycle
-              let sumSq = 0, cnt = 0;
-              const s0 = Math.max(0, i - samplesPerCycle);
-              for (let k = s0; k <= i; k += Math.max(1, Math.floor(samplesPerCycle / 16))) {
-                sumSq += arr[k] * arr[k];
-                cnt++;
-              }
-              val = Math.sqrt(sumSq / Math.max(1, cnt));
-            }
-            const y = state.mode === 'rms'
-              ? (topY + paneH - 4 - (val / maxVal) * (paneH - 10))
-              : (midY - val * scaleY);
-
-            if (!started) { ctx.moveTo(x, y); started = true; }
+          for (let i = iStart; i <= iEnd; i += stride) {
+            const x = xOf(st.timeMs[i] + shiftMs);
+            const y = midY - arr[i] * scaleY;
+            if (i === iStart) ctx.moveTo(x, y);
             else ctx.lineTo(x, y);
           }
           ctx.stroke();
         }
       }
 
-      plotGroup(iChs, 0, iPaneH, maxI);
-      plotGroup(vChs, iPaneH, vPaneH, maxV);
+      plotKeys(['IR', 'IS', 'IT', 'IN'], 0, iH, maxI);
+      plotKeys(['VA', 'VB', 'VC', 'VN', 'Vsyn'], iH, vH, maxV);
 
-      // Plot Digital Finger Status
-      if (showDigital) {
-        const nDig = station.digital.length;
-        const rowH = digitalH / nDig;
-        ctx.font = '9px Consolas, monospace';
+      // Plot Finger Status & CB
+      if (nDig > 0) {
+        const rowH = digH / nDig;
+        ctx.font = '10px Consolas, monospace';
 
         for (let d = 0; d < nDig; d++) {
-          const yBase = analogH + d * rowH;
-          const sig = station.digital[d];
+          const yTop = analogH + d * rowH;
+          const sig = st.digital[d];
+          const label = st.digNames[d];
 
-          // Nama kanal digital di margin kiri
-          ctx.fillStyle = '#9ca3af';
-          const shortName = station.digitalNames[d].slice(0, 9);
-          ctx.fillText(shortName, 4, yBase + rowH - 3);
+          ctx.fillStyle = '#cbd5e1';
+          ctx.fillText(label.slice(0, 13), 6, yTop + rowH - 3);
 
-          // Highlight blok status aktif (1)
-          const isTrip = /TRIP|PICKUP/i.test(station.digitalNames[d]);
-          const isCb = /CLOSE|52A/i.test(station.digitalNames[d]);
-          ctx.fillStyle = isTrip ? 'rgba(239, 68, 68, 0.35)' : (isCb ? 'rgba(16, 185, 129, 0.28)' : 'rgba(56, 189, 248, 0.3)');
-          ctx.strokeStyle = isTrip ? '#ef4444' : (isCb ? '#10b981' : '#38bdf8');
+          const isCbClose = /CLOSE|52A/i.test(label);
+          const isAlert = /TRIP|PICKUP|OPEN|52B/i.test(label);
+          const fillCol = isCbClose ? 'rgba(16,185,129,0.28)' : (isAlert ? 'rgba(239,68,68,0.32)' : 'rgba(56,189,248,0.28)');
+          const lineCol = isCbClose ? '#10b981' : (isAlert ? '#ef4444' : '#38bdf8');
+
+          ctx.fillStyle = fillCol;
+          ctx.strokeStyle = lineCol;
           ctx.lineWidth = 1.2;
-
           ctx.beginPath();
-          let prevVal = sig[idxStart];
-          let blockStartX = xOfTime(station.timeMs[idxStart] + timeShiftMs);
 
-          for (let i = idxStart; i <= idxEnd; i++) {
-            const x = xOfTime(station.timeMs[i] + timeShiftMs);
+          let prev = sig[iStart];
+          let blkX = xOf(st.timeMs[iStart] + shiftMs);
+
+          for (let i = iStart; i <= iEnd; i++) {
+            const x = xOf(st.timeMs[i] + shiftMs);
             const v = sig[i];
-            const y = v ? (yBase + 2) : (yBase + rowH - 2);
-            if (i === idxStart) ctx.moveTo(x, y);
+            const y = v ? (yTop + 2) : (yTop + rowH - 2);
+            if (i === iStart) ctx.moveTo(x, y);
             else {
-              if (v !== prevVal) {
-                ctx.lineTo(x, prevVal ? (yBase + 2) : (yBase + rowH - 2));
-                if (prevVal === 1) {
-                  ctx.fillRect(blockStartX, yBase + 2, x - blockStartX, rowH - 4);
-                } else {
-                  blockStartX = x;
-                }
+              if (v !== prev) {
+                ctx.lineTo(x, prev ? (yTop + 2) : (yTop + rowH - 2));
+                if (prev === 1) ctx.fillRect(blkX, yTop + 2, x - blkX, rowH - 4);
+                else blkX = x;
               }
               ctx.lineTo(x, y);
             }
-            prevVal = v;
+            prev = v;
           }
-          if (prevVal === 1) {
-            const endX = xOfTime(station.timeMs[idxEnd] + timeShiftMs);
-            ctx.fillRect(blockStartX, yBase + 2, endX - blockStartX, rowH - 4);
+          if (prev === 1) {
+            ctx.fillRect(blkX, yTop + 2, xOf(st.timeMs[iEnd] + shiftMs) - blkX, rowH - 4);
           }
           ctx.stroke();
         }
       }
 
-      // Garis Kursor T1 & T2
-      if (state.t1Ms !== null && state.t1Ms >= tStart && state.t1Ms <= tEnd) {
-        const x1 = xOfTime(state.t1Ms);
-        ctx.strokeStyle = '#fbbf24';
-        ctx.setLineDash([4, 3]);
-        ctx.beginPath(); ctx.moveTo(x1, 0); ctx.lineTo(x1, H - 16); ctx.stroke();
-        ctx.setLineDash([]);
-        ctx.fillStyle = '#fbbf24';
-        ctx.fillText('T1', x1 + 3, 11);
-      }
-      if (state.t2Ms !== null && state.t2Ms >= tStart && state.t2Ms <= tEnd) {
-        const x2 = xOfTime(state.t2Ms);
-        ctx.strokeStyle = '#f472b6';
-        ctx.setLineDash([4, 3]);
-        ctx.beginPath(); ctx.moveTo(x2, 0); ctx.lineTo(x2, H - 16); ctx.stroke();
-        ctx.setLineDash([]);
-        ctx.fillStyle = '#f472b6';
-        ctx.fillText('T2', x2 + 3, 22);
-      }
-
-      // Garis Kursor Utama Sinkron
-      if (state.cursorMs >= tStart && state.cursorMs <= tEnd) {
-        const xc = xOfTime(state.cursorMs);
+      // Garis Kursor Sinkron
+      if (state.cursorMs >= t0 && state.cursorMs <= t1) {
+        const cx = xOf(state.cursorMs);
         ctx.strokeStyle = '#38bdf8';
         ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.moveTo(xc, 0);
-        ctx.lineTo(xc, H - 16);
-        ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(cx, 0); ctx.lineTo(cx, H - 16); ctx.stroke();
       }
     }
 
     // =========================================================================
-    // DIAGRAM FASOR & DIAGRAM IMPEDANSI R-X (MHO & QUADRILATERAL)
+    // 4. ANALISA PERBANDINGAN LOKAL VS REMOTE
     // =========================================================================
-    function drawPhasorDiagram(canvas, station, idx) {
-      const ctx = canvas.getContext('2d');
-      const W = canvas.width;
-      const H = canvas.height;
-      const cx = W / 2;
-      const cy = H / 2;
-      const R = Math.min(cx, cy) - 12;
-
-      ctx.clearRect(0, 0, W, H);
-
-      // Lingkaran referensi
-      ctx.strokeStyle = '#263248';
-      ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.arc(cx, cy, R, 0, 2 * Math.PI); ctx.stroke();
-      ctx.beginPath(); ctx.arc(cx, cy, R * 0.5, 0, 2 * Math.PI); ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(cx - R, cy); ctx.lineTo(cx + R, cy);
-      ctx.moveTo(cx, cy - R); ctx.lineTo(cx, cy + R);
-      ctx.stroke();
-
-      if (!station) return;
-
-      const vPh = [
-        { p: computePhasor(station, 'VA', idx), c: COLORS.VA, lbl: 'VA' },
-        { p: computePhasor(station, 'VB', idx), c: COLORS.VB, lbl: 'VB' },
-        { p: computePhasor(station, 'VC', idx), c: COLORS.VC, lbl: 'VC' }
-      ];
-      const iPh = [
-        { p: computePhasor(station, 'IR', idx), c: COLORS.IR, lbl: 'IR' },
-        { p: computePhasor(station, 'IS', idx), c: COLORS.IS, lbl: 'IS' },
-        { p: computePhasor(station, 'IT', idx), c: COLORS.IT, lbl: 'IT' }
-      ];
-
-      const maxV = Math.max(1000, ...vPh.map(x => x.p.mag));
-      const maxI = Math.max(100, ...iPh.map(x => x.p.mag));
-
-      function drawArrow(ang, len, color, dashed, label) {
-        if (len < 3) return;
-        const ex = cx + len * Math.cos(ang);
-        const ey = cy - len * Math.sin(ang);
-        ctx.strokeStyle = color;
-        ctx.fillStyle = color;
-        ctx.lineWidth = dashed ? 1.5 : 2;
-        if (dashed) ctx.setLineDash([3, 2]);
-        ctx.beginPath();
-        ctx.moveTo(cx, cy);
-        ctx.lineTo(ex, ey);
-        ctx.stroke();
-        ctx.setLineDash([]);
-
-        // Kepala panah
-        const head = 5;
-        ctx.beginPath();
-        ctx.moveTo(ex, ey);
-        ctx.lineTo(ex - head * Math.cos(ang - 0.4), ey + head * Math.sin(ang - 0.4));
-        ctx.lineTo(ex - head * Math.cos(ang + 0.4), ey + head * Math.sin(ang + 0.4));
-        ctx.closePath();
-        ctx.fill();
-
-        ctx.font = '9px Consolas, monospace';
-        ctx.fillText(label, ex + 3, ey);
-      }
-
-      vPh.forEach(v => drawArrow(v.p.angRad, (v.p.mag / maxV) * R * 0.9, v.c, false, v.lbl));
-      iPh.forEach(i => drawArrow(i.p.angRad, (i.p.mag / maxI) * R * 0.72, i.c, true, i.lbl));
-    }
-
-    function drawRXDiagram() {
-      const canvas = document.getElementById('rxCanvas');
-      const ctx = canvas.getContext('2d');
-      const W = canvas.width;
-      const H = canvas.height;
-
-      const src = document.getElementById('rxStationSelect').value;
-      const station = src === 'local' ? state.local : state.remote;
-      const timeShift = src === 'local' ? 0 : state.remoteOffsetMs;
-      const loopMode = document.getElementById('rxLoopSelect').value;
-
-      const zLineMag = Math.max(1, parseFloat(document.getElementById('setZLine').value) || 18.5);
-      const zLineDeg = parseFloat(document.getElementById('setZAng').value) || 78;
-      const zLineRad = zLineDeg * Math.PI / 180;
-      const k0Mag = parseFloat(document.getElementById('setK0').value) || 0.65;
-
-      // Reach Zone 1 (80%), Zone 2 (120%), Zone 3 (180%)
-      const z1Reach = zLineMag * 0.80;
-      const z2Reach = zLineMag * 1.20;
-      const z3Reach = zLineMag * 1.80;
-
-      // Skala koordinat R-X
-      const maxSpan = z3Reach * 1.25;
-      const originX = W * 0.34;
-      const originY = H * 0.78;
-      const scale = (H * 0.68) / maxSpan;
-
-      const toPx = (r, x) => ({
-        px: originX + r * scale,
-        py: originY - x * scale
-      });
-
-      ctx.fillStyle = '#090d16';
-      ctx.fillRect(0, 0, W, H);
-
-      // Grid R-X
-      ctx.strokeStyle = '#182234';
-      ctx.lineWidth = 1;
-      const gridOhm = Math.max(5, Math.round(maxSpan / 5 / 5) * 5);
-      for (let r = -gridOhm * 3; r <= gridOhm * 5; r += gridOhm) {
-        const p = toPx(r, 0);
-        ctx.beginPath(); ctx.moveTo(p.px, 0); ctx.lineTo(p.px, H); ctx.stroke();
-      }
-      for (let x = -gridOhm * 2; x <= gridOhm * 6; x += gridOhm) {
-        const p = toPx(0, x);
-        ctx.beginPath(); ctx.moveTo(0, p.py); ctx.lineTo(W, p.py); ctx.stroke();
-      }
-
-      // Sumbu R dan X
-      ctx.strokeStyle = '#334155';
-      ctx.lineWidth = 1.2;
-      ctx.beginPath();
-      ctx.moveTo(0, originY); ctx.lineTo(W, originY);
-      ctx.moveTo(originX, 0); ctx.lineTo(originX, H);
-      ctx.stroke();
-
-      ctx.fillStyle = '#6b7280';
-      ctx.font = '10px Consolas, monospace';
-      ctx.fillText('+R (Ω)', W - 40, originY - 4);
-      ctx.fillText('+jX (Ω)', originX + 5, 12);
-
-      // Gambar Karakteristik Zone 3, Zone 2, Zone 1
-      const zones = [
-        { reach: z3Reach, color: 'rgba(168, 85, 247, 0.14)', stroke: '#a855f7', lbl: 'Z3' },
-        { reach: z2Reach, color: 'rgba(245, 158, 11, 0.16)', stroke: '#f59e0b', lbl: 'Z2' },
-        { reach: z1Reach, color: 'rgba(239, 68, 68, 0.22)', stroke: '#ef4444', lbl: 'Z1' }
-      ];
-
-      zones.forEach(z => {
-        ctx.fillStyle = z.color;
-        ctx.strokeStyle = z.stroke;
-        ctx.lineWidth = 1.3;
-
-        if (state.rxShape === 'mho') {
-          // Lingkaran Mho melalui origin (0,0) dan ujung reach
-          const cxOhm = 0.5 * z.reach * Math.cos(zLineRad);
-          const cyOhm = 0.5 * z.reach * Math.sin(zLineRad);
-          const center = toPx(cxOhm, cyOhm);
-          const radPx = 0.5 * z.reach * scale;
-
-          ctx.beginPath();
-          ctx.arc(center.px, center.py, radPx, 0, 2 * Math.PI);
-          ctx.fill();
-          ctx.stroke();
-
-          const topPt = toPx(z.reach * Math.cos(zLineRad), z.reach * Math.sin(zLineRad));
-          ctx.fillStyle = z.stroke;
-          ctx.fillText(z.lbl, topPt.px + 4, topPt.py);
-        } else {
-          // Poligon Quadrilateral (Right resistive reach + directional blinder)
-          const xTop = z.reach * Math.sin(zLineRad);
-          const rTop = z.reach * Math.cos(zLineRad);
-          const rResist = z.reach * 0.75;
-
-          const p0 = toPx(-rResist * 0.25, -xTop * 0.12);
-          const p1 = toPx(rResist, -xTop * 0.12);
-          const p2 = toPx(rTop + rResist, xTop);
-          const p3 = toPx(rTop - rResist * 0.35, xTop);
-
-          ctx.beginPath();
-          ctx.moveTo(p0.px, p0.py);
-          ctx.lineTo(p1.px, p1.py);
-          ctx.lineTo(p2.px, p2.py);
-          ctx.lineTo(p3.px, p3.py);
-          ctx.closePath();
-          ctx.fill();
-          ctx.stroke();
-
-          ctx.fillStyle = z.stroke;
-          ctx.fillText(z.lbl, p2.px + 3, p2.py + 4);
-        }
-      });
-
-      // Vektor Impedansi Penghantar (Z_Line 100%)
-      const lineEnd = toPx(zLineMag * Math.cos(zLineRad), zLineMag * Math.sin(zLineRad));
-      ctx.strokeStyle = '#38bdf8';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(originX, originY);
-      ctx.lineTo(lineEnd.px, lineEnd.py);
-      ctx.stroke();
-      ctx.fillStyle = '#38bdf8';
-      ctx.beginPath(); ctx.arc(lineEnd.px, lineEnd.py, 3, 0, 2 * Math.PI); ctx.fill();
-      ctx.fillText('Z_Line 100%', lineEnd.px + 5, lineEnd.py - 3);
-
-      if (!station) return;
-
-      // Jejak Fault Trajectory (Locus) dari t-25ms hingga kursor
-      const curIdx = getSampleIndexAtMs(station, state.cursorMs - timeShift);
-      const startTrailIdx = getSampleIndexAtMs(station, Math.max(0, state.cursorMs - timeShift - 35));
-      const step = Math.max(1, Math.floor((curIdx - startTrailIdx) / 18));
-
-      ctx.strokeStyle = 'rgba(52, 211, 153, 0.65)';
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      let started = false;
-
-      for (let i = startTrailIdx; i <= curIdx; i += step) {
-        const zPt = computeImpedanceAtIdx(station, i, loopMode, k0Mag, zLineRad);
-        if (Math.hypot(zPt.R, zPt.X) < maxSpan * 2.5) {
-          const pt = toPx(zPt.R, zPt.X);
-          if (!started) { ctx.moveTo(pt.px, pt.py); started = true; }
-          else ctx.lineTo(pt.px, pt.py);
-        }
-      }
-      ctx.stroke();
-
-      // Titik Impedansi Aktif pada Kursor
-      const zCur = computeImpedanceAtIdx(station, curIdx, loopMode, k0Mag, zLineRad);
-      const zMag = Math.hypot(zCur.R, zCur.X);
-      const zAngDeg = Math.atan2(zCur.X, zCur.R) * 180 / Math.PI;
-
-      const ptCur = toPx(zCur.R, zCur.X);
-      if (ptCur.px >= 0 && ptCur.px <= W && ptCur.py >= 0 && ptCur.py <= H) {
-        ctx.fillStyle = '#10b981';
-        ctx.beginPath();
-        ctx.arc(ptCur.px, ptCur.py, 5, 0, 2 * Math.PI);
-        ctx.fill();
-        ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
-      }
-
-      // Evaluasi Status Zona & Estimasi Jarak (%)
-      const badge = document.getElementById('rxZoneBadge');
-      const zValEl = document.getElementById('rxZVal');
-      const locEl = document.getElementById('rxLocVal');
-
-      zValEl.textContent = `${zMag.toFixed(2)} ∠ ${zAngDeg.toFixed(1)}° Ω (${zCur.loop})`;
-
-      // Proyeksi komponen reaktif sepanjang sudut saluran
-      const zProj = zCur.R * Math.cos(zLineRad) + zCur.X * Math.sin(zLineRad);
-      const pctLine = (zProj / zLineMag) * 100;
-
-      if (zProj > 0 && zMag <= z3Reach * 1.1) {
-        locEl.textContent = `${pctLine.toFixed(1)} % Line`;
-        if (zProj <= z1Reach) {
-          badge.textContent = 'ZONE 1 TRIP';
-          badge.style.color = '#ef4444';
-        } else if (zProj <= z2Reach) {
-          badge.textContent = 'ZONE 2 TRIP';
-          badge.style.color = '#f59e0b';
-        } else {
-          badge.textContent = 'ZONE 3 PICKUP';
-          badge.style.color = '#a855f7';
-        }
-      } else {
-        locEl.textContent = 'Out of Reach';
-        badge.textContent = 'NORMAL / OUT';
-        badge.style.color = '#10b981';
-      }
-    }
-
-    // =========================================================================
-    // ANALISA OTOMATIS (CLEARING TIME, MAX CURRENT, SEQUENCE OF EVENTS)
-    // =========================================================================
-    function analyzeDisturbance() {
+    function analyzeComparison() {
       const events = [];
 
-      function inspectStation(station, sideLabel, offsetMs) {
-        if (!station) return { maxI: 0, clearMs: null };
+      function scanSide(st, sideName, shiftMs) {
+        if (!st) return { maxI: 0, pickupT: null, tripT: null, cbOpenT: null, cbCloseAgainT: null };
         let maxI = 0;
-        const n = station.timeMs.length;
-        for (let i = 0; i < n; i++) {
-          const m = Math.max(
-            Math.abs(station.analog.IR[i]),
-            Math.abs(station.analog.IS[i]),
-            Math.abs(station.analog.IT[i])
-          );
+        for (let i = 0; i < st.timeMs.length; i++) {
+          const m = Math.max(Math.abs(st.analog.IR[i]), Math.abs(st.analog.IS[i]), Math.abs(st.analog.IT[i]));
           if (m > maxI) maxI = m;
         }
 
-        let faultOnMs = null;
-        let cbOpenMs = null;
+        let pickupT = null, tripT = null, cbOpenT = null, cbCloseAgainT = null;
 
-        // Deteksi perubahan status digital
-        station.digital.forEach((sig, dIdx) => {
-          const name = station.digitalNames[dIdx];
-          for (let i = 1; i < n; i++) {
+        st.digital.forEach((sig, dIdx) => {
+          const name = st.digNames[dIdx];
+          for (let i = 1; i < sig.length; i++) {
             if (sig[i] !== sig[i - 1]) {
-              const tEv = station.timeMs[i] + offsetMs;
-              const stateStr = sig[i] === 1 ? 'ON (1)' : 'OFF (0)';
-              events.push({
-                t: tEv,
-                side: sideLabel,
-                desc: `${name} → ${stateStr}`
-              });
+              const t = st.timeMs[i] + shiftMs;
+              const on = sig[i] === 1;
+              events.push({ t, side: sideName, text: `${name} → ${on ? 'AKTIF (1)' : 'NONAKTIF (0)'}` });
 
-              if (/PICKUP/i.test(name) && sig[i] === 1 && faultOnMs === null) {
-                faultOnMs = tEv;
+              if (/PICKUP/i.test(name) && on && pickupT === null) pickupT = t;
+              if (/TRIP/i.test(name) && on && tripT === null) tripT = t;
+              if ((/CLOSE|52A/i.test(name) && !on) || (/OPEN|52B/i.test(name) && on)) {
+                if (cbOpenT === null) cbOpenT = t;
               }
-              if ((/CLOSE|52A/i.test(name) && sig[i] === 0 && cbOpenMs === null) ||
-                  (/OPEN|52B/i.test(name) && sig[i] === 1 && cbOpenMs === null)) {
-                cbOpenMs = tEv;
+              if (/CLOSE|52A/i.test(name) && on && cbOpenT !== null && t > cbOpenT + 10) {
+                cbCloseAgainT = t;
               }
             }
           }
         });
 
-        const clearMs = (faultOnMs !== null && cbOpenMs !== null && cbOpenMs > faultOnMs)
-          ? (cbOpenMs - faultOnMs)
-          : null;
-
-        return { maxI: maxI / Math.SQRT2, clearMs };
+        return {
+          maxI: maxI / Math.SQRT2,
+          pickupT,
+          tripT,
+          cbOpenT,
+          clearDuration: (pickupT !== null && cbOpenT !== null && cbOpenT > pickupT) ? (cbOpenT - pickupT) : null,
+          cbCloseAgainT
+        };
       }
 
-      const locRes = inspectStation(state.local, 'LOKAL', 0);
-      const remRes = inspectStation(state.remote, 'REMOTE', state.remoteOffsetMs);
+      const loc = scanSide(state.local, 'LOKAL', 0);
+      const rem = scanSide(state.remote, 'REMOTE', state.offsetMs);
 
-      document.getElementById('statMaxILocal').textContent = `${locRes.maxI.toFixed(0)} A rms`;
-      document.getElementById('statMaxIRemote').textContent = `${remRes.maxI.toFixed(0)} A rms`;
-      document.getElementById('statClearLocal').textContent = locRes.clearMs ? `${locRes.clearMs.toFixed(1)} ms` : '- ms';
-      document.getElementById('statClearRemote').textContent = remRes.clearMs ? `${remRes.clearMs.toFixed(1)} ms` : '- ms';
+      const fmt = (v, unit = ' ms') => (v !== null && v !== undefined) ? `${v.toFixed(1)}${unit}` : '-';
+
+      document.getElementById('summaryBody').innerHTML = `
+        <tr>
+          <td>Arus Max (RMS)</td>
+          <td class="mono">${loc.maxI.toFixed(0)} A</td>
+          <td class="mono">${rem.maxI.toFixed(0)} A</td>
+        </tr>
+        <tr>
+          <td>Waktu Pickup</td>
+          <td class="mono">${fmt(loc.pickupT)}</td>
+          <td class="mono">${fmt(rem.pickupT)}</td>
+        </tr>
+        <tr>
+          <td>Waktu Trip</td>
+          <td class="mono">${fmt(loc.tripT)}</td>
+          <td class="mono">${fmt(rem.tripT)}</td>
+        </tr>
+        <tr>
+          <td>CB Open (52a OFF)</td>
+          <td class="mono">${fmt(loc.cbOpenT)}</td>
+          <td class="mono">${fmt(rem.cbOpenT)}</td>
+        </tr>
+        <tr>
+          <td><b>Total Clearing Time</b></td>
+          <td class="mono" style="color:var(--local);font-weight:700;">${fmt(loc.clearDuration)}</td>
+          <td class="mono" style="color:var(--remote);font-weight:700;">${fmt(rem.clearDuration)}</td>
+        </tr>
+        <tr>
+          <td>Auto-Reclose (CB ON)</td>
+          <td class="mono">${fmt(loc.cbCloseAgainT)}</td>
+          <td class="mono">${fmt(rem.cbCloseAgainT)}</td>
+        </tr>
+      `;
 
       events.sort((a, b) => a.t - b.t);
-      const tbody = document.getElementById('soeBody');
-      tbody.innerHTML = events.slice(0, 30).map(ev => `
+      document.getElementById('eventBody').innerHTML = events.map(e => `
         <tr>
-          <td>${ev.t.toFixed(1)} ms</td>
-          <td><span class="${ev.side === 'LOKAL' ? 'badge-local' : 'badge-remote'}">${ev.side}</span></td>
-          <td>${ev.desc}</td>
+          <td class="mono">${e.t.toFixed(1)} ms</td>
+          <td><span class="${e.side === 'LOKAL' ? 'tag-local' : 'tag-remote'}">${e.side}</span></td>
+          <td>${e.text}</td>
         </tr>
       `).join('');
     }
 
     // =========================================================================
-    // UPDATE SEMUA TAMPILAN & INTERAKSI MOUSE
+    // 5. UPDATE TAMPILAN & KONTROL INTERAKTIF
     // =========================================================================
-    function updateAll() {
-      drawStationCanvas(document.getElementById('canvasLocal'), state.local, 0);
-      drawStationCanvas(document.getElementById('canvasRemote'), state.remote, state.remoteOffsetMs);
-
-      const idxLocal = getSampleIndexAtMs(state.local, state.cursorMs);
-      const idxRemote = getSampleIndexAtMs(state.remote, state.cursorMs - state.remoteOffsetMs);
-
-      drawPhasorDiagram(document.getElementById('phasorLocal'), state.local, idxLocal);
-      drawPhasorDiagram(document.getElementById('phasorRemote'), state.remote, idxRemote);
-      drawRXDiagram();
-
-      // Update Header Metrics
-      document.getElementById('readCursorT').textContent = `${state.cursorMs.toFixed(1)} ms`;
-      document.getElementById('readT1').textContent = state.t1Ms !== null ? `${state.t1Ms.toFixed(1)} ms` : '-';
-      document.getElementById('readT2').textContent = state.t2Ms !== null ? `${state.t2Ms.toFixed(1)} ms` : '-';
-      document.getElementById('readDeltaT').textContent = (state.t1Ms !== null && state.t2Ms !== null)
-        ? `${(state.t2Ms - state.t1Ms).toFixed(1)} ms`
-        : '-';
+    function renderAll() {
+      drawStation(document.getElementById('cvLocal'), state.local, 0);
+      drawStation(document.getElementById('cvRemote'), state.remote, state.offsetMs);
 
       if (state.local) {
-        const ir = computePhasor(state.local, 'IR', idxLocal).mag;
-        const is = computePhasor(state.local, 'IS', idxLocal).mag;
-        const it = computePhasor(state.local, 'IT', idxLocal).mag;
-        const inRes = computePhasor(state.local, 'IN', idxLocal).mag;
-        document.getElementById('localMetrics').innerHTML =
-          `<span style="color:var(--ph-r)">IR:${ir.toFixed(0)}A</span>` +
-          `<span style="color:var(--ph-s)">IS:${is.toFixed(0)}A</span>` +
-          `<span style="color:var(--ph-t)">IT:${it.toFixed(0)}A</span>` +
-          `<span style="color:var(--ph-n)">IN:${inRes.toFixed(0)}A</span>`;
+        const i = idxAtMs(state.local, state.cursorMs);
+        const a = state.local.analog;
+        document.getElementById('valLocal').innerHTML =
+          `<span>T: <b>${state.cursorMs.toFixed(1)}ms</b></span>` +
+          `<span style="color:#ef4444">IR:${a.IR[i].toFixed(0)}A</span>` +
+          `<span style="color:#eab308">IS:${a.IS[i].toFixed(0)}A</span>` +
+          `<span style="color:#3b82f6">IT:${a.IT[i].toFixed(0)}A</span>` +
+          `<span style="color:#a855f7">IN:${a.IN[i].toFixed(0)}A</span>` +
+          `<span>VA:${(a.VA[i]/1000).toFixed(1)}kV</span>` +
+          `<span style="color:#14b8a6">Vsyn:${(a.Vsyn[i]/1000).toFixed(1)}kV</span>`;
       }
 
       if (state.remote) {
-        const ir = computePhasor(state.remote, 'IR', idxRemote).mag;
-        const is = computePhasor(state.remote, 'IS', idxRemote).mag;
-        const it = computePhasor(state.remote, 'IT', idxRemote).mag;
-        const inRes = computePhasor(state.remote, 'IN', idxRemote).mag;
-        document.getElementById('remoteMetrics').innerHTML =
-          `<span style="color:var(--ph-r)">IR:${ir.toFixed(0)}A</span>` +
-          `<span style="color:var(--ph-s)">IS:${is.toFixed(0)}A</span>` +
-          `<span style="color:var(--ph-t)">IT:${it.toFixed(0)}A</span>` +
-          `<span style="color:var(--ph-n)">IN:${inRes.toFixed(0)}A</span>`;
+        const i = idxAtMs(state.remote, state.cursorMs - state.offsetMs);
+        const a = state.remote.analog;
+        document.getElementById('valRemote').innerHTML =
+          `<span>T: <b>${state.cursorMs.toFixed(1)}ms</b></span>` +
+          `<span style="color:#ef4444">IR:${a.IR[i].toFixed(0)}A</span>` +
+          `<span style="color:#eab308">IS:${a.IS[i].toFixed(0)}A</span>` +
+          `<span style="color:#3b82f6">IT:${a.IT[i].toFixed(0)}A</span>` +
+          `<span style="color:#a855f7">IN:${a.IN[i].toFixed(0)}A</span>` +
+          `<span>VA:${(a.VA[i]/1000).toFixed(1)}kV</span>` +
+          `<span style="color:#14b8a6">Vsyn:${(a.Vsyn[i]/1000).toFixed(1)}kV</span>`;
       }
     }
 
-    function loadScenario(name) {
-      const sim = generateSimulatedData(name);
+    function loadSim(name) {
+      const sim = createSimData(name);
       state.local = sim.local;
       state.remote = sim.remote;
-      state.remoteOffsetMs = 0;
-      document.getElementById('remoteOffsetMs').value = 0;
+      state.offsetMs = 0;
+      document.getElementById('offsetMs').value = 0;
 
       const maxT = Math.max(
         state.local.timeMs[state.local.timeMs.length - 1],
         state.remote.timeMs[state.remote.timeMs.length - 1]
       );
-      state.viewStartMs = 0;
-      state.viewEndMs = maxT;
-      state.cursorMs = 85;
-      state.t1Ms = 60;
-      state.t2Ms = 125;
+      state.viewStart = 0;
+      state.viewEnd = maxT;
+      state.cursorMs = 80;
 
-      document.getElementById('localTitle').textContent = state.local.stationName;
-      document.getElementById('remoteTitle').textContent = state.remote.stationName;
-      document.getElementById('localRateBadge').textContent = `${state.local.fs} Hz`;
-      document.getElementById('remoteRateBadge').textContent = `${state.remote.fs} Hz`;
+      document.getElementById('titleLocal').textContent = `▲ ${state.local.name}`;
+      document.getElementById('titleRemote').textContent = `▼ ${state.remote.name}`;
+      document.getElementById('fsLocal').textContent = `${state.local.fs} Hz`;
+      document.getElementById('fsRemote').textContent = `${state.remote.fs} Hz`;
 
-      analyzeDisturbance();
-      updateAll();
+      analyzeComparison();
+      renderAll();
     }
 
-    // =========================================================================
-    // HANDLE UPLOAD FILE COMTRADE (.CFG & .DAT)
-    // =========================================================================
-    async function handleFiles(files, side) {
+    async function handleUpload(files, side) {
       let cfgFile = null, datFile = null;
       for (const f of files) {
         if (/\.cfg$/i.test(f.name)) cfgFile = f;
         if (/\.dat$/i.test(f.name)) datFile = f;
       }
-
-      const statusEl = document.getElementById(side === 'local' ? 'statusLocal' : 'statusRemote');
+      const infoEl = document.getElementById(side === 'local' ? 'infoLocal' : 'infoRemote');
       if (!cfgFile || !datFile) {
-        statusEl.innerHTML = `<span style="color:var(--danger);">✖ Harap pilih pasangan file .CFG dan .DAT sekaligus!</span>`;
+        infoEl.innerHTML = `<span style="color:var(--danger);">Pilih pasangan file .CFG dan .DAT sekaligus!</span>`;
         return;
       }
-
       try {
-        const cfgText = await cfgFile.text();
-        const datBuffer = await datFile.arrayBuffer();
-        const parsedCfg = parseComtradeCfg(cfgText);
-        const stationData = parseComtradeDat(parsedCfg, datBuffer);
+        const cfg = parseCfg(await cfgFile.text());
+        const data = parseDat(cfg, await datFile.arrayBuffer());
+        state[side] = data;
 
-        state[side] = stationData;
-        statusEl.innerHTML = `<span class="ok">✔ ${cfgFile.name} &amp; ${datFile.name} (${stationData.timeMs.length} sampel)</span>`;
-
+        infoEl.innerHTML = `<span style="color:var(--local);">✔ ${cfgFile.name} &amp; ${datFile.name}</span>`;
         if (side === 'local') {
-          document.getElementById('localTitle').textContent = stationData.stationName;
-          document.getElementById('localRateBadge').textContent = `${stationData.fs} Hz`;
+          document.getElementById('titleLocal').textContent = `▲ ${data.name}`;
+          document.getElementById('fsLocal').textContent = `${data.fs} Hz`;
         } else {
-          document.getElementById('remoteTitle').textContent = stationData.stationName;
-          document.getElementById('remoteRateBadge').textContent = `${stationData.fs} Hz`;
+          document.getElementById('titleRemote').textContent = `▼ ${data.name}`;
+          document.getElementById('fsRemote').textContent = `${data.fs} Hz`;
         }
 
         const maxT = Math.max(
           state.local ? state.local.timeMs[state.local.timeMs.length - 1] : 300,
           state.remote ? state.remote.timeMs[state.remote.timeMs.length - 1] : 300
         );
-        state.viewStartMs = 0;
-        state.viewEndMs = maxT;
+        state.viewStart = 0;
+        state.viewEnd = maxT;
         state.cursorMs = maxT * 0.25;
 
-        analyzeDisturbance();
-        updateAll();
+        analyzeComparison();
+        renderAll();
       } catch (err) {
-        statusEl.innerHTML = `<span style="color:var(--danger);">✖ Gagal membaca COMTRADE: ${err.message}</span>`;
+        infoEl.innerHTML = `<span style="color:var(--danger);">Gagal membaca file: ${err.message}</span>`;
       }
     }
 
-    function setupDropzone(dropId, inputId, side) {
+    function bindDrop(dropId, inpId, side) {
       const dz = document.getElementById(dropId);
-      const inp = document.getElementById(inputId);
-      dz.addEventListener('click', () => inp.click());
-      inp.addEventListener('change', (e) => handleFiles(e.target.files, side));
-      dz.addEventListener('dragover', (e) => { e.preventDefault(); dz.classList.add('dragover'); });
-      dz.addEventListener('dragleave', () => dz.classList.remove('dragover'));
-      dz.addEventListener('drop', (e) => {
+      const inp = document.getElementById(inpId);
+      dz.onclick = () => inp.click();
+      inp.onchange = (e) => handleUpload(e.target.files, side);
+      dz.ondragover = (e) => { e.preventDefault(); dz.classList.add('dragover'); };
+      dz.ondragleave = () => dz.classList.remove('dragover');
+      dz.ondrop = (e) => {
         e.preventDefault();
         dz.classList.remove('dragover');
-        handleFiles(e.dataTransfer.files, side);
-      });
+        handleUpload(e.dataTransfer.files, side);
+      };
     }
 
-    // =========================================================================
-    // EVENT LISTENERS & NAVIGASI GRAFIK
-    // =========================================================================
-    function attachCanvasEvents(canvas) {
-      let lastX = 0;
-      function clientXToMs(clientX) {
-        const rect = canvas.getBoundingClientRect();
-        const leftMargin = 62;
-        const rightMargin = 12;
-        const plotW = rect.width - leftMargin - rightMargin;
-        const ratio = Math.max(0, Math.min(1, (clientX - rect.left - leftMargin) / plotW));
-        return state.viewStartMs + ratio * (state.viewEndMs - state.viewStartMs);
+    function bindCursor(cv) {
+      function updatePos(clientX) {
+        const rect = cv.getBoundingClientRect();
+        const plotW = rect.width - 100;
+        const ratio = Math.max(0, Math.min(1, (clientX - rect.left - 88) / plotW));
+        state.cursorMs = state.viewStart + ratio * (state.viewEnd - state.viewStart);
+        renderAll();
       }
-
-      canvas.addEventListener('mousedown', (e) => {
-        state.isDragging = true;
-        lastX = e.clientX;
-        if (e.shiftKey) {
-          state.dragMode = 'pan';
-        } else {
-          state.dragMode = 'cursor';
-          state.cursorMs = clientXToMs(e.clientX);
-          updateAll();
-        }
-      });
-
-      window.addEventListener('mousemove', (e) => {
-        if (!state.isDragging) return;
-        if (state.dragMode === 'cursor') {
-          state.cursorMs = clientXToMs(e.clientX);
-          updateAll();
-        } else {
-          const rect = canvas.getBoundingClientRect();
-          const dx = e.clientX - lastX;
-          lastX = e.clientX;
-          const span = state.viewEndMs - state.viewStartMs;
-          const dt = -(dx / (rect.width - 74)) * span;
-          state.viewStartMs += dt;
-          state.viewEndMs += dt;
-          updateAll();
-        }
-      });
-
-      window.addEventListener('mouseup', () => { state.isDragging = false; });
-
-      canvas.addEventListener('wheel', (e) => {
-        e.preventDefault();
-        const focusMs = clientXToMs(e.clientX);
-        const factor = e.deltaY < 0 ? 0.8 : 1.25;
-        const newStart = focusMs - (focusMs - state.viewStartMs) * factor;
-        const newEnd = focusMs + (state.viewEndMs - focusMs) * factor;
-        if (newEnd - newStart >= 5 && newEnd - newStart <= 5000) {
-          state.viewStartMs = Math.max(0, newStart);
-          state.viewEndMs = newEnd;
-          updateAll();
-        }
-      }, { passive: false });
+      cv.addEventListener('mousedown', (e) => { state.dragging = true; updatePos(e.clientX); });
+      window.addEventListener('mousemove', (e) => { if (state.dragging) updatePos(e.clientX); });
+      window.addEventListener('mouseup', () => { state.dragging = false; });
     }
 
-    // Bind Toolbar & Controls
-    document.getElementById('scenarioSelect').addEventListener('change', (e) => loadScenario(e.target.value));
-    document.getElementById('btnWaveMode').addEventListener('click', () => {
-      state.mode = 'wave';
-      document.getElementById('btnWaveMode').classList.add('active');
-      document.getElementById('btnRmsMode').classList.remove('active');
-      updateAll();
-    });
-    document.getElementById('btnRmsMode').addEventListener('click', () => {
-      state.mode = 'rms';
-      document.getElementById('btnRmsMode').classList.add('active');
-      document.getElementById('btnWaveMode').classList.remove('active');
-      updateAll();
-    });
-
-    document.getElementById('btnZoomIn').addEventListener('click', () => {
+    document.getElementById('simSelect').onchange = (e) => loadSim(e.target.value);
+    document.getElementById('btnZoomIn').onclick = () => {
       const c = state.cursorMs;
-      const half = (state.viewEndMs - state.viewStartMs) * 0.35;
-      state.viewStartMs = Math.max(0, c - half);
-      state.viewEndMs = c + half;
-      updateAll();
-    });
-    document.getElementById('btnZoomOut').addEventListener('click', () => {
+      const half = (state.viewEnd - state.viewStart) * 0.35;
+      state.viewStart = Math.max(0, c - half);
+      state.viewEnd = c + half;
+      renderAll();
+    };
+    document.getElementById('btnZoomOut').onclick = () => {
       const c = state.cursorMs;
-      const half = (state.viewEndMs - state.viewStartMs) * 0.75;
-      state.viewStartMs = Math.max(0, c - half);
-      state.viewEndMs = c + half;
-      updateAll();
-    });
-    document.getElementById('btnResetZoom').addEventListener('click', () => {
+      const half = (state.viewEnd - state.viewStart) * 0.75;
+      state.viewStart = Math.max(0, c - half);
+      state.viewEnd = c + half;
+      renderAll();
+    };
+    document.getElementById('btnReset').onclick = () => {
       const maxT = Math.max(
-        state.local ? state.local.timeMs[state.local.timeMs.length - 1] : 350,
-        state.remote ? state.remote.timeMs[state.remote.timeMs.length - 1] : 350
+        state.local ? state.local.timeMs[state.local.timeMs.length - 1] : 340,
+        state.remote ? state.remote.timeMs[state.remote.timeMs.length - 1] : 340
       );
-      state.viewStartMs = 0;
-      state.viewEndMs = maxT;
-      updateAll();
-    });
+      state.viewStart = 0;
+      state.viewEnd = maxT;
+      renderAll();
+    };
 
-    document.getElementById('btnSetT1').addEventListener('click', () => { state.t1Ms = state.cursorMs; updateAll(); });
-    document.getElementById('btnSetT2').addEventListener('click', () => { state.t2Ms = state.cursorMs; updateAll(); });
-
-    document.getElementById('remoteOffsetMs').addEventListener('input', (e) => {
-      state.remoteOffsetMs = parseFloat(e.target.value) || 0;
-      analyzeDisturbance();
-      updateAll();
-    });
-    document.getElementById('btnZeroOffset').addEventListener('click', () => {
-      state.remoteOffsetMs = 0;
-      document.getElementById('remoteOffsetMs').value = 0;
-      analyzeDisturbance();
-      updateAll();
-    });
-    document.getElementById('btnAutoAlign').addEventListener('click', () => {
-      // Cari lonjakan arus pertama pada kedua GI untuk penyelarasan otomatis
-      function findFaultInception(st) {
+    document.getElementById('offsetMs').oninput = (e) => {
+      state.offsetMs = parseFloat(e.target.value) || 0;
+      analyzeComparison();
+      renderAll();
+    };
+    document.getElementById('btnZeroOffset').onclick = () => {
+      state.offsetMs = 0;
+      document.getElementById('offsetMs').value = 0;
+      analyzeComparison();
+      renderAll();
+    };
+    document.getElementById('btnAutoAlign').onclick = () => {
+      function findSurge(st) {
         if (!st) return 0;
-        const baseI = Math.max(10, Math.abs(st.analog.IR[10]), Math.abs(st.analog.IS[10]), Math.abs(st.analog.IT[10]));
-        for (let i = 20; i < st.timeMs.length; i++) {
+        const base = Math.max(10, Math.abs(st.analog.IR[10]), Math.abs(st.analog.IS[10]), Math.abs(st.analog.IT[10]));
+        for (let i = 15; i < st.timeMs.length; i++) {
           const cur = Math.max(Math.abs(st.analog.IR[i]), Math.abs(st.analog.IS[i]), Math.abs(st.analog.IT[i]));
-          if (cur > baseI * 2.5) return st.timeMs[i];
+          if (cur > base * 2.5) return st.timeMs[i];
         }
         return 0;
       }
-      const tLoc = findFaultInception(state.local);
-      const tRem = findFaultInception(state.remote);
-      const diff = Number((tLoc - tRem).toFixed(1));
-      state.remoteOffsetMs = diff;
-      document.getElementById('remoteOffsetMs').value = diff;
-      analyzeDisturbance();
-      updateAll();
-    });
+      const diff = Number((findSurge(state.local) - findSurge(state.remote)).toFixed(1));
+      state.offsetMs = diff;
+      document.getElementById('offsetMs').value = diff;
+      analyzeComparison();
+      renderAll();
+    };
 
-    // R-X Controls
-    document.getElementById('btnRxMho').addEventListener('click', () => {
-      state.rxShape = 'mho';
-      document.getElementById('btnRxMho').classList.add('active');
-      document.getElementById('btnRxQuad').classList.remove('active');
-      updateAll();
-    });
-    document.getElementById('btnRxQuad').addEventListener('click', () => {
-      state.rxShape = 'quad';
-      document.getElementById('btnRxQuad').classList.add('active');
-      document.getElementById('btnRxMho').classList.remove('active');
-      updateAll();
-    });
-    ['rxStationSelect', 'rxLoopSelect', 'setZLine', 'setZAng', 'setK0'].forEach(id => {
-      document.getElementById(id).addEventListener('input', updateAll);
-    });
+    bindDrop('dropLocal', 'inpLocal', 'local');
+    bindDrop('dropRemote', 'inpRemote', 'remote');
+    bindCursor(document.getElementById('cvLocal'));
+    bindCursor(document.getElementById('cvRemote'));
+    window.addEventListener('resize', renderAll);
 
-    document.querySelectorAll('.channel-toggles input').forEach(chk => {
-      chk.addEventListener('change', updateAll);
-    });
-
-    setupDropzone('dropLocal', 'fileLocal', 'local');
-    setupDropzone('dropRemote', 'fileRemote', 'remote');
-    attachCanvasEvents(document.getElementById('canvasLocal'));
-    attachCanvasEvents(document.getElementById('canvasRemote'));
-    window.addEventListener('resize', updateAll);
-
-    // Inisialisasi Awal
-    loadScenario('rn_z1');
+    loadSim('rn_z1');
   </script>
 </body>
 </html>
